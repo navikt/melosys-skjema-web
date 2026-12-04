@@ -7,15 +7,18 @@ import {
 import {
   mockAaregSjekk,
   mockFeatureToggles,
+  setupApiMocksForArbeidsgiver,
   setupApiMocksForArbeidstaker,
 } from "../../fixtures/api-mocks";
 import { expect, test } from "../../fixtures/test";
 import {
   formFieldValues,
+  testArbeidsgiverSkjema,
   testArbeidstakerMedStatligArbeidsgiverSkjema,
   testArbeidstakerSkjema,
   testArbeidstakerSkjemaFraMotpartCta,
   testArbeidstakerSkjemaMedAvvikFraMotpart,
+  testOrganization,
   testStatsansattSkjema,
   testUserInfo,
 } from "../../fixtures/test-data";
@@ -238,6 +241,29 @@ test.describe("Utsendingsperiode og land", () => {
     await stegPage.goto();
     await stegPage.assertIsVisible();
     await stegPage.assertAaregVarselIsVisible();
+  });
+
+  test("headeren viser valgt underenhet, ikke juridisk enhet", async ({
+    page,
+  }) => {
+    const skjemaForUnderenhet = {
+      ...testArbeidsgiverSkjema,
+      orgnr: "987654321",
+    };
+    await setupApiMocksForArbeidsgiver(
+      page,
+      skjemaForUnderenhet,
+      [testOrganization],
+      testUserInfo,
+    );
+
+    const stegPage = new UtsendingsperiodeOgLandStegPage(
+      page,
+      skjemaForUnderenhet,
+    );
+    await stegPage.goto();
+    await stegPage.assertIsVisible();
+    await expect(page.getByText("Test Bedrift AS (987654321)")).toBeVisible();
   });
 
   test("statlig arbeidsgiver uten avklart AAREG-treff viser bare stegnummer i fremgangsindikatoren", async ({

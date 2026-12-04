@@ -68,7 +68,7 @@ export function SkjemaParterHeader({ skjemaId }: { skjemaId: string }) {
     <SkjemaParter
       arbeidsgiver={{
         navn: metadata.arbeidsgiverNavn,
-        orgnr: metadata.juridiskEnhetOrgnr,
+        orgnr: skjema.orgnr,
       }}
       arbeidstaker={{ navn: metadata.arbeidstakerNavn, fnr: skjema.fnr }}
       representasjonstype={metadata.representasjonstype}
