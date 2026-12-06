@@ -26,6 +26,10 @@ interface OrganisasjonSokerProperties {
   Forhåndsutfylt organisasjonsnummer (for redigering)
   */
   initialOrgnr?: string;
+  /**
+  Velg den juridiske enheten til organisasjonen som er oppgitt, i stedet for organisasjonen selv
+  */
+  brukJuridiskEnhet?: boolean;
 }
 
 export function OrganisasjonSoker({
@@ -33,6 +37,7 @@ export function OrganisasjonSoker({
   label,
   autoFocus = false,
   initialOrgnr = "",
+  brukJuridiskEnhet = false,
 }: OrganisasjonSokerProperties) {
   const { t } = useTranslation();
   const {
@@ -52,11 +57,11 @@ export function OrganisasjonSoker({
   const valgtOrganisasjon = useWatch({ control, name: formFieldName });
 
   // Synk query-data til form-verdi
-  const queryOrg = query.data
-    ? {
-        orgnr: query.data.juridiskEnhet.orgnr,
-        navn: query.data.juridiskEnhet.navn || "",
-      }
+  const funnetOrg = brukJuridiskEnhet
+    ? query.data?.juridiskEnhet
+    : query.data?.organisasjon;
+  const queryOrg = funnetOrg
+    ? { orgnr: funnetOrg.orgnr, navn: funnetOrg.navn || "" }
     : null;
 
   if (queryOrg && valgtOrganisasjon?.orgnr !== queryOrg.orgnr) {

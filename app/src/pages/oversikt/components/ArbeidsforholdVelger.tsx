@@ -15,7 +15,7 @@ interface ArbeidsforholdVelgerProperties {
 }
 
 /**
- * Nedtrekksliste med arbeidsgivere fra Aa-registeret (DEG_SELV). «Annen arbeidsgiver»
+ * Nedtrekksliste med arbeidsgivere (underenheter) fra Aa-registeret (DEG_SELV). «Annen arbeidsgiver»
  * viser org.nr.-feltet for arbeidsgivere som ikke er i listen.
  */
 export function ArbeidsforholdVelger({

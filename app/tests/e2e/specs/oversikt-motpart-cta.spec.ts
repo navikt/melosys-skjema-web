@@ -15,6 +15,7 @@ import {
   emptyUtkastListe,
   emptyVentendeMotpartSoknader,
   korrektFormatertOrgnr,
+  testEregOrganisasjon,
   testOpprettSoknadResponseId,
   testUserInfo,
   testVentendeMotpartSoknader,
@@ -41,6 +42,7 @@ test.describe("Oversikt — motpart-CTA", () => {
     page,
   }) => {
     await mockVentendeMotpartSoknader(page, testVentendeMotpartSoknader);
+    await mockGetEregOrganisasjonMedJuridiskEnhet(page, testEregOrganisasjon);
     const requestBodyPromise = interceptOpprettSoknad(
       page,
       testOpprettSoknadResponseId,
@@ -63,10 +65,8 @@ test.describe("Oversikt — motpart-CTA", () => {
 
     expect(await requestBodyPromise).toEqual({
       representasjonstype: Representasjonstype.DEG_SELV,
-      arbeidsgiver: {
-        orgnr: korrektFormatertOrgnr,
-        navn: "Test Organisasjon AS",
-      },
+      // Underenheten arbeidsgiver valgte, ikke juridisk enhet
+      arbeidsgiver: testEregOrganisasjon.organisasjon,
       arbeidstaker: { fnr: testUserInfo.userId, etternavn: testUserInfo.name },
       opprettetVia: OpprettetVia.MOTPART_CTA,
       prefyllFraSkjemaId: "7f9b2c4d-1e3a-4b5c-8d6e-9f0a1b2c3d4e",
@@ -138,6 +138,7 @@ test.describe("Varsel-lenke — /fyll-ut-din-del", () => {
     page,
   }) => {
     await mockVentendeMotpartSoknader(page, testVentendeMotpartSoknader);
+    await mockGetEregOrganisasjonMedJuridiskEnhet(page, testEregOrganisasjon);
     const requestBodyPromise = interceptOpprettSoknad(
       page,
       testOpprettSoknadResponseId,
@@ -150,10 +151,8 @@ test.describe("Varsel-lenke — /fyll-ut-din-del", () => {
 
     expect(await requestBodyPromise).toEqual({
       representasjonstype: Representasjonstype.DEG_SELV,
-      arbeidsgiver: {
-        orgnr: korrektFormatertOrgnr,
-        navn: "Test Organisasjon AS",
-      },
+      // Underenheten arbeidsgiver valgte, ikke juridisk enhet
+      arbeidsgiver: testEregOrganisasjon.organisasjon,
       arbeidstaker: { fnr: testUserInfo.userId, etternavn: testUserInfo.name },
       opprettetVia: OpprettetVia.MOTPART_CTA,
       prefyllFraSkjemaId: ventendeSkjemaId,

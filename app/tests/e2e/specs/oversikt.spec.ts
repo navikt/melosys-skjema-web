@@ -317,9 +317,7 @@ test.describe("Oversikt — Start søknad POST-payload", () => {
 
     // Type valid org number — OrganisasjonSoker auto-fires lookup on 9 digits
     await oversiktPage.fillArbeidsgiverOrgnr(korrektFormatertOrgnr);
-    await oversiktPage.waitForOrgLookup(
-      testEregOrganisasjon.juridiskEnhet.navn,
-    );
+    await oversiktPage.waitForOrgLookup(testEregOrganisasjon.organisasjon.navn);
 
     // Submit
     await oversiktPage.clickStartSoknad();
@@ -333,8 +331,8 @@ test.describe("Oversikt — Start søknad POST-payload", () => {
       opprettetVia: OpprettetVia.ORDINAER,
       representasjonstype: Representasjonstype.DEG_SELV,
       arbeidsgiver: {
-        orgnr: testEregOrganisasjon.juridiskEnhet.orgnr,
-        navn: testEregOrganisasjon.juridiskEnhet.navn,
+        orgnr: testEregOrganisasjon.organisasjon.orgnr,
+        navn: testEregOrganisasjon.organisasjon.navn,
       },
       arbeidstaker: {
         fnr: testUserInfo.userId,

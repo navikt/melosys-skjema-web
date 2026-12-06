@@ -356,7 +356,7 @@ export const testEregOrganisasjon: OrganisasjonMedJuridiskEnhetDto = {
     orgnr: korrektFormatertOrgnr,
     navn: "Arbeidsgiver Virksomhet",
   },
-  juridiskEnhet: { orgnr: korrektFormatertOrgnr, navn: "Arbeidsgiver AS" },
+  juridiskEnhet: { orgnr: "999888777", navn: "Arbeidsgiver AS" },
 };
 
 // ============ Kombinert (arbeidsgiver og arbeidstakers del) test data ============

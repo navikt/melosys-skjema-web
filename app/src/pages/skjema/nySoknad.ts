@@ -70,7 +70,6 @@ export async function byggMotpartSoknad(
   queryClient: QueryClient,
   soknad: VentendeMotpartSoknadDto,
 ): Promise<NySoknad> {
-  // Samme oppslag som søknadsstarteren: arbeidsgiver lagres som juridisk enhet.
   const [organisasjon, bruker] = await Promise.all([
     queryClient.fetchQuery(
       getOrganisasjonMedJuridiskEnhetQuery(soknad.arbeidsgiverOrgnr),
@@ -80,10 +79,11 @@ export async function byggMotpartSoknad(
   return {
     request: {
       representasjonstype: Representasjonstype.DEG_SELV,
+      // Samme virksomhet (underenhet) som arbeidsgiver valgte i sin del
       arbeidsgiver: {
-        orgnr: organisasjon.juridiskEnhet.orgnr,
+        orgnr: organisasjon.organisasjon.orgnr,
         // API-et krever navn; bruk navnet fra arbeidsgivers del hvis registeret mangler det
-        navn: organisasjon.juridiskEnhet.navn || soknad.arbeidsgiverNavn,
+        navn: organisasjon.organisasjon.navn || soknad.arbeidsgiverNavn,
       },
       arbeidstaker: { fnr: bruker.userId, etternavn: bruker.name },
       opprettetVia: OpprettetVia.MOTPART_CTA,

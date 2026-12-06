@@ -61,15 +61,13 @@ test.describe("Skjema — introside med bekreftelse", () => {
     const oversiktPage = new OversiktPage(page, Representasjonstype.DEG_SELV);
     await oversiktPage.goto();
     await oversiktPage.fillArbeidsgiverOrgnr(korrektFormatertOrgnr);
-    await oversiktPage.waitForOrgLookup(
-      testEregOrganisasjon.juridiskEnhet.navn,
-    );
+    await oversiktPage.waitForOrgLookup(testEregOrganisasjon.organisasjon.navn);
     await oversiktPage.clickStartSoknad();
 
     const startPage = new SkjemaStartPage(page);
     await startPage.assertIsVisible();
     await expect(
-      page.getByText(`${testEregOrganisasjon.juridiskEnhet.navn} (`),
+      page.getByText(`${testEregOrganisasjon.organisasjon.navn} (`),
     ).toBeVisible();
     await startPage.assertInnhold(Representasjonstype.DEG_SELV);
     await startPage.startSoknad();
@@ -99,9 +97,7 @@ test.describe("Skjema — introside med bekreftelse", () => {
       testPersonMedFullmakt.navn,
     );
     await oversiktPage.fillArbeidsgiverOrgnr(korrektFormatertOrgnr);
-    await oversiktPage.waitForOrgLookup(
-      testEregOrganisasjon.juridiskEnhet.navn,
-    );
+    await oversiktPage.waitForOrgLookup(testEregOrganisasjon.organisasjon.navn);
     await oversiktPage.clickStartSoknad();
 
     const startPage = new SkjemaStartPage(page);
@@ -115,9 +111,7 @@ test.describe("Skjema — introside med bekreftelse", () => {
     const oversiktPage = new OversiktPage(page, Representasjonstype.DEG_SELV);
     await oversiktPage.goto();
     await oversiktPage.fillArbeidsgiverOrgnr(korrektFormatertOrgnr);
-    await oversiktPage.waitForOrgLookup(
-      testEregOrganisasjon.juridiskEnhet.navn,
-    );
+    await oversiktPage.waitForOrgLookup(testEregOrganisasjon.organisasjon.navn);
     await oversiktPage.clickStartSoknad();
     await new SkjemaStartPage(page).assertIsVisible();
 
@@ -133,9 +127,7 @@ test.describe("Skjema — introside med bekreftelse", () => {
       Representasjonstype.DEG_SELV,
     );
     expect(params.get("arbeidsgiverOrgnr")).toBe(korrektFormatertOrgnr);
-    await oversiktPage.waitForOrgLookup(
-      testEregOrganisasjon.juridiskEnhet.navn,
-    );
+    await oversiktPage.waitForOrgLookup(testEregOrganisasjon.organisasjon.navn);
   });
 
   test("feil ved opprettelse beholder opplysningene så brukeren kan prøve igjen", async ({
@@ -164,9 +156,7 @@ test.describe("Skjema — introside med bekreftelse", () => {
     const oversiktPage = new OversiktPage(page, Representasjonstype.DEG_SELV);
     await oversiktPage.goto();
     await oversiktPage.fillArbeidsgiverOrgnr(korrektFormatertOrgnr);
-    await oversiktPage.waitForOrgLookup(
-      testEregOrganisasjon.juridiskEnhet.navn,
-    );
+    await oversiktPage.waitForOrgLookup(testEregOrganisasjon.organisasjon.navn);
     await oversiktPage.clickStartSoknad();
 
     const startPage = new SkjemaStartPage(page);
