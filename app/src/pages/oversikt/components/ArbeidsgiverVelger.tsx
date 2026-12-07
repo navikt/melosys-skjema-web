@@ -1,5 +1,6 @@
 import { ExclamationmarkTriangleIcon } from "@navikt/aksel-icons";
-import { InfoCard, Link, UNSAFE_Combobox } from "@navikt/ds-react";
+import { InfoCard, Link } from "@navikt/ds-react";
+import { ComboboxSingle } from "@navikt/ds-react/PREVIEW";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -15,7 +16,8 @@ interface ArbeidsgiverVelgerProperties {
  *
  * Modi:
  * 1. Tom liste → InfoCard med warning
- * 2. Ellers → Combobox
+ * 2. Ellers → ComboboxSingle der underenhetene er gruppert under hovedenheten,
+ *    som vises som gruppeoverskrift og ikke kan velges
  */
 export function ArbeidsgiverVelger({
   arbeidsgivere,
@@ -47,33 +49,53 @@ export function ArbeidsgiverVelger({
     );
   }
 
-  const options = arbeidsgivere.map((org) => ({
-    label: `${org.navn} (${org.orgnr})`,
-    value: org.orgnr,
-  }));
+  const handleValgt = (orgnr: string | null) => {
+    const valgtOrganisasjon = arbeidsgivere.find((org) => org.orgnr === orgnr);
 
-  const handleComboboxValgt = (value: string) => {
-    const valgtOrganisasjon = arbeidsgivere.find((org) => org.orgnr === value);
-
-    if (valgtOrganisasjon) {
-      setValue(formFieldName, {
-        orgnr: valgtOrganisasjon.orgnr,
-        navn: valgtOrganisasjon.navn,
-      });
-    }
+    setValue(
+      formFieldName,
+      valgtOrganisasjon
+        ? { orgnr: valgtOrganisasjon.orgnr, navn: valgtOrganisasjon.navn }
+        : null,
+    );
   };
 
   return (
     <div className="max-w-lg w-full">
-      <UNSAFE_Combobox
+      <ComboboxSingle
         description={t("oversiktFelles.arbeidsgiverVelgerInfo")}
         label={t("oversiktFelles.arbeidsgiverVelgerLabel")}
-        onToggleSelected={(value) => handleComboboxValgt(value)}
-        options={options}
-        placeholder={t("oversiktFelles.arbeidsgiverVelgerPlaceholder")}
-        shouldAutocomplete
-        size="medium"
+        onChange={handleValgt}
+        options={tilGrupperteOptions(arbeidsgivere)}
       />
     </div>
   );
+}
+
+const tilOption = (org: { orgnr: string; navn: string }) => ({
+  label: `${org.navn} (${org.orgnr})`,
+  value: org.orgnr,
+});
+
+/**
+ * Grupperer arbeidsgiverne under overordnet enhet. Aksel fraråder å blande
+ * grupper og enkeltvalg, så en virksomhet uten overordnet enhet får en egen
+ * gruppe med seg selv som overskrift.
+ */
+function tilGrupperteOptions(arbeidsgivere: OrganisasjonDto[]) {
+  const overordnetEnhet = (org: OrganisasjonDto) => org.overordnetEnhet ?? org;
+  const overordnede = arbeidsgivere
+    .map((org) => overordnetEnhet(org))
+    .filter(
+      (enhet, index, alle) =>
+        alle.findIndex((annen) => annen.orgnr === enhet.orgnr) === index,
+    );
+
+  return overordnede.map((overordnet) => ({
+    label: tilOption(overordnet).label,
+    id: `overordnet-${overordnet.orgnr}`,
+    options: arbeidsgivere
+      .filter((org) => overordnetEnhet(org).orgnr === overordnet.orgnr)
+      .map((org) => tilOption(org)),
+  }));
 }

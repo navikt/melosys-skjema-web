@@ -3,6 +3,7 @@ import { OpprettetVia, Representasjonstype } from "~/types/melosysSkjemaTypes";
 import {
   interceptOpprettSoknad,
   mockGetEregOrganisasjonMedJuridiskEnhet,
+  mockGetUnderenheter,
   mockHentTilganger,
   mockHentTilgangerFeiler,
   mockPersonerMedFullmakt,
@@ -15,15 +16,20 @@ import {
   emptyInnsendteSoknader,
   emptyUtkastListe,
   korrektFormatertOrgnr,
+  korrektFormatertOrgnr2,
   testArbeidsgiverOrganization,
   testArbeidstakerUtenFullmakt,
+  testEregHovedenhet,
   testEregOrganisasjon,
+  testHovedenhet,
   testInnsendteSoknader,
   testOpprettSoknadResponseId,
   testOrganization,
   testPersonMedFullmakt,
   testRadgiverfirmaOrganisasjon,
   testRadgiverfirmaOrgnr,
+  testUnderenheter,
+  testUnderenheterIAltinn,
   testUserInfo,
   testUtkastListe,
   testVerifiserPersonResponse,
@@ -161,6 +167,30 @@ test.describe("Oversikt", () => {
     await oversiktPage.assertIsVisible();
     await oversiktPage.assertStartSoknadVisible();
     await oversiktPage.assertDegSelvInfoNotVisible();
+  });
+
+  test("ARBEIDSGIVER: arbeidsgivervelgeren viser hovedenheten som gruppeoverskrift over underenhetene", async ({
+    page,
+  }) => {
+    await setupApiMocksForOversikt(
+      page,
+      testUserInfo,
+      testUnderenheterIAltinn,
+      emptyUtkastListe,
+      emptyInnsendteSoknader,
+    );
+    await mockHentTilganger(page, testUnderenheterIAltinn);
+
+    const oversiktPage = new OversiktPage(
+      page,
+      Representasjonstype.ARBEIDSGIVER,
+    );
+    await oversiktPage.goto();
+    await oversiktPage.assertIsVisible();
+    await oversiktPage.assertHovedenhetErGruppeoverskrift(
+      testHovedenhet,
+      testUnderenheter,
+    );
   });
 });
 
@@ -334,6 +364,49 @@ test.describe("Oversikt — Start søknad POST-payload", () => {
         orgnr: testEregOrganisasjon.organisasjon.orgnr,
         navn: testEregOrganisasjon.organisasjon.navn,
       },
+      arbeidstaker: {
+        fnr: testUserInfo.userId,
+        etternavn: testUserInfo.name,
+      },
+    });
+  });
+
+  test("DEG_SELV: orgnr til en hovedenhet gir valg av underenhet, og underenheten sendes", async ({
+    page,
+  }) => {
+    await setupApiMocksForOversikt(
+      page,
+      testUserInfo,
+      [],
+      emptyUtkastListe,
+      emptyInnsendteSoknader,
+    );
+    await mockGetEregOrganisasjonMedJuridiskEnhet(page, testEregHovedenhet);
+    await mockGetUnderenheter(page, testUnderenheter);
+    await mockPersonerMedFullmakt(page, []);
+    const requestBodyPromise = interceptOpprettSoknad(
+      page,
+      testOpprettSoknadResponseId,
+    );
+
+    const oversiktPage = new OversiktPage(page, Representasjonstype.DEG_SELV);
+    await oversiktPage.goto();
+    await oversiktPage.assertIsVisible();
+
+    await oversiktPage.fillArbeidsgiverOrgnr(korrektFormatertOrgnr2);
+    const valgtUnderenhet = testUnderenheter[1]!;
+    await oversiktPage.selectUnderenhet(valgtUnderenhet);
+
+    await oversiktPage.clickStartSoknad();
+    await new SkjemaStartPage(page).bekreftOgStart(
+      oversiktPage.representasjonstype,
+    );
+    const requestBody = await requestBodyPromise;
+
+    expect(requestBody).toEqual({
+      opprettetVia: OpprettetVia.ORDINAER,
+      representasjonstype: Representasjonstype.DEG_SELV,
+      arbeidsgiver: valgtUnderenhet,
       arbeidstaker: {
         fnr: testUserInfo.userId,
         etternavn: testUserInfo.name,

@@ -1043,6 +1043,7 @@ export interface OrganisasjonDto {
   orgnr: string;
   navn: string;
   organisasjonsform: string;
+  overordnetEnhet?: SimpleOrganisasjonDto;
 }
 
 export interface ArbeidsgiverensVirksomhetINorgeTranslation {
@@ -1169,6 +1170,7 @@ export interface UtsendingsperiodeOgLandTranslation {
 export interface OrganisasjonMedJuridiskEnhetDto {
   organisasjon: SimpleOrganisasjonDto;
   juridiskEnhet: SimpleOrganisasjonDto;
+  erUnderenhet: boolean;
   erStatligArbeidsgiver: boolean;
   erNorskregistrertUtenlandskForetak: boolean;
   /** @format int32 */

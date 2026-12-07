@@ -61,6 +61,7 @@ test.describe("Velg rådgiverfirma", () => {
         orgnr: korrektFormatertOrgnr,
         navn: "Rådgiverfirma AS",
       },
+      erUnderenhet: true,
       juridiskEnhet: {
         orgnr: korrektFormatertOrgnr,
         navn: "Rådgiverfirma AS",

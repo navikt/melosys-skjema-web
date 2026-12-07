@@ -38,6 +38,7 @@ export class OversiktPage {
   // SoknadStarter form elements
   readonly arbeidsgiverOrgnrInput: Locator;
   readonly arbeidsgiverCombobox: Locator;
+  readonly underenhetCombobox: Locator;
   readonly arbeidsforholdSelect: Locator;
   readonly skalFylleUtJaRadio: Locator;
   readonly skalFylleUtNeiRadio: Locator;
@@ -91,6 +92,11 @@ export class OversiktPage {
     // ARBEIDSGIVER/RADGIVER: Combobox for selecting arbeidsgiver from Altinn list
     this.arbeidsgiverCombobox = page.getByRole("combobox", {
       name: translations.oversiktFelles.arbeidsgiverVelgerLabel,
+    });
+
+    // OrganisasjonSoker: velger for underenhet når oppgitt orgnr er en hovedenhet
+    this.underenhetCombobox = page.getByRole("combobox", {
+      name: translations.oversiktFelles.underenhetVelgerLabel,
     });
 
     // DEG_SELV med Aa-reg-toggle: nedtrekksliste med arbeidsgivere fra Aa-registeret
@@ -274,6 +280,36 @@ export class OversiktPage {
   async selectArbeidsgiver(orgName: string) {
     await this.arbeidsgiverCombobox.click();
     await this.page.getByRole("option", { name: new RegExp(orgName) }).click();
+  }
+
+  /**
+  Åpne arbeidsgivervelgeren og sjekk at hovedenheten er gruppeoverskrift, ikke et valg
+  */
+  async assertHovedenhetErGruppeoverskrift(
+    hovedenhet: SimpleOrganisasjonDto,
+    underenheter: SimpleOrganisasjonDto[],
+  ) {
+    await this.arbeidsgiverCombobox.click();
+    const gruppe = this.page.getByRole("group", {
+      name: `${hovedenhet.navn} (${hovedenhet.orgnr})`,
+    });
+    await expect(gruppe).toBeVisible();
+    await expect(gruppe.getByRole("option")).toHaveText(
+      underenheter.map((org) => `${org.navn} (${org.orgnr})`),
+    );
+    await expect(
+      this.page.getByRole("option", { name: new RegExp(hovedenhet.orgnr) }),
+    ).toHaveCount(0);
+  }
+
+  /**
+  OrganisasjonSoker: velg underenhet når oppgitt orgnr er en hovedenhet
+  */
+  async selectUnderenhet(underenhet: SimpleOrganisasjonDto) {
+    await this.underenhetCombobox.click();
+    await this.page
+      .getByRole("option", { name: `${underenhet.navn} (${underenhet.orgnr})` })
+      .click();
   }
 
   /**
