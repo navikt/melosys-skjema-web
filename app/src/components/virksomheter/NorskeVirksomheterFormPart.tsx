@@ -194,7 +194,6 @@ function LeggTilEllerEndreNorskVirksomhetModalContent({
     <FormProvider {...modalForm}>
       <Modal.Body>
         <OrganisasjonSoker
-          brukJuridiskEnhet
           formFieldName="organisasjon"
           initialOrgnr={virksomhet?.organisasjonsnummer}
           label={organisasjonsnummerLabel}

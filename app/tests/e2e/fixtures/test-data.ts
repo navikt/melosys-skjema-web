@@ -331,13 +331,13 @@ export const testHovedenhet: SimpleOrganisasjonDto = {
 
 export const testUnderenheterIAltinn: OrganisasjonDto[] = [
   {
-    orgnr: "912345678",
+    orgnr: "912345610",
     navn: "Fjellkjeden AS avd. Bergen",
     organisasjonsform: "BEDR",
     overordnetEnhet: testHovedenhet,
   },
   {
-    orgnr: "923456789",
+    orgnr: "923456783",
     navn: "Fjellkjeden AS avd. Oslo",
     organisasjonsform: "BEDR",
     overordnetEnhet: testHovedenhet,
