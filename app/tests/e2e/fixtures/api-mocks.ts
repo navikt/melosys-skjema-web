@@ -797,6 +797,19 @@ export async function mockVentendeMotpartSoknader(
   );
 }
 
+export async function mockVentendeMotpartSoknaderFeiler(page: Page) {
+  await page.route(
+    "/api/skjema/utsendt-arbeidstaker/ventende-motpart-soknader",
+    async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "Det oppstod en uventet feil" }),
+      });
+    },
+  );
+}
+
 export async function mockFetchSkjemaVersjonskonflikt(
   page: Page,
   skjemaId: string,

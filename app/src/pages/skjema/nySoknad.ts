@@ -2,7 +2,6 @@ import type { QueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
 import { getUserInfo } from "~/httpClients/dekoratorenClient.ts";
-import { getOrganisasjonMedJuridiskEnhetQuery } from "~/httpClients/melsosysSkjemaApiClient.ts";
 import {
   OpprettetVia,
   type OpprettUtsendtArbeidstakerSoknadRequest,
@@ -70,20 +69,14 @@ export async function byggMotpartSoknad(
   queryClient: QueryClient,
   soknad: VentendeMotpartSoknadDto,
 ): Promise<NySoknad> {
-  const [organisasjon, bruker] = await Promise.all([
-    queryClient.fetchQuery(
-      getOrganisasjonMedJuridiskEnhetQuery(soknad.arbeidsgiverOrgnr),
-    ),
-    queryClient.ensureQueryData(getUserInfo()),
-  ]);
+  const bruker = await queryClient.ensureQueryData(getUserInfo());
   return {
     request: {
       representasjonstype: Representasjonstype.DEG_SELV,
       // Samme virksomhet (underenhet) som arbeidsgiver valgte i sin del
       arbeidsgiver: {
-        orgnr: organisasjon.organisasjon.orgnr,
-        // API-et krever navn; bruk navnet fra arbeidsgivers del hvis registeret mangler det
-        navn: organisasjon.organisasjon.navn || soknad.arbeidsgiverNavn,
+        orgnr: soknad.arbeidsgiverOrgnr,
+        navn: soknad.arbeidsgiverNavn,
       },
       arbeidstaker: { fnr: bruker.userId, etternavn: bruker.name },
       opprettetVia: OpprettetVia.MOTPART_CTA,

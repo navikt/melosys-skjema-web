@@ -3,10 +3,10 @@ import { OpprettetVia, Representasjonstype } from "~/types/melosysSkjemaTypes";
 import {
   interceptOpprettSoknad,
   mockGetEregOrganisasjonMedJuridiskEnhet,
-  mockGetEregOrganisasjonMedJuridiskEnhetIkkeFunnet,
   mockPersonerMedFullmakt,
   mockUserInfo,
   mockVentendeMotpartSoknader,
+  mockVentendeMotpartSoknaderFeiler,
   setupApiMocksForOversikt,
 } from "../fixtures/api-mocks";
 import { expect, test } from "../fixtures/test";
@@ -15,7 +15,6 @@ import {
   emptyUtkastListe,
   emptyVentendeMotpartSoknader,
   korrektFormatertOrgnr,
-  testEregOrganisasjon,
   testOpprettSoknadResponseId,
   testUserInfo,
   testVentendeMotpartSoknader,
@@ -42,7 +41,6 @@ test.describe("Oversikt — motpart-CTA", () => {
     page,
   }) => {
     await mockVentendeMotpartSoknader(page, testVentendeMotpartSoknader);
-    await mockGetEregOrganisasjonMedJuridiskEnhet(page, testEregOrganisasjon);
     const requestBodyPromise = interceptOpprettSoknad(
       page,
       testOpprettSoknadResponseId,
@@ -66,7 +64,7 @@ test.describe("Oversikt — motpart-CTA", () => {
     expect(await requestBodyPromise).toEqual({
       representasjonstype: Representasjonstype.DEG_SELV,
       // Underenheten arbeidsgiver valgte, ikke juridisk enhet
-      arbeidsgiver: testEregOrganisasjon.organisasjon,
+      arbeidsgiver: { orgnr: korrektFormatertOrgnr, navn: "Test Bedrift AS" },
       arbeidstaker: { fnr: testUserInfo.userId, etternavn: testUserInfo.name },
       opprettetVia: OpprettetVia.MOTPART_CTA,
       prefyllFraSkjemaId: "7f9b2c4d-1e3a-4b5c-8d6e-9f0a1b2c3d4e",
@@ -74,24 +72,6 @@ test.describe("Oversikt — motpart-CTA", () => {
     await expect(page).toHaveURL(
       new RegExp(`/skjema/${testOpprettSoknadResponseId}`),
     );
-  });
-
-  test("«Fyll ut din del» viser feil og blir på oversikten når arbeidsgiveroppslaget feiler", async ({
-    page,
-  }) => {
-    await mockVentendeMotpartSoknader(page, testVentendeMotpartSoknader);
-    // Registrert etter beforeEach-mocken, så denne vinner (Playwright matcher sist registrerte først)
-    await mockGetEregOrganisasjonMedJuridiskEnhetIkkeFunnet(page);
-
-    const oversiktPage = new OversiktPage(page, Representasjonstype.DEG_SELV);
-    await oversiktPage.goto();
-    await oversiktPage.assertIsVisible();
-    await oversiktPage.clickMotpartCtaFyllUtDinDel();
-
-    await expect(
-      page.getByText(translations.oversiktDegSelv.motpartCtaFeil),
-    ).toBeVisible();
-    await expect(page).toHaveURL(/\/oversikt/);
   });
 
   test("Viser ikke banner uten ventende motpart-søknader", async ({ page }) => {
@@ -138,7 +118,6 @@ test.describe("Varsel-lenke — /fyll-ut-din-del", () => {
     page,
   }) => {
     await mockVentendeMotpartSoknader(page, testVentendeMotpartSoknader);
-    await mockGetEregOrganisasjonMedJuridiskEnhet(page, testEregOrganisasjon);
     const requestBodyPromise = interceptOpprettSoknad(
       page,
       testOpprettSoknadResponseId,
@@ -152,7 +131,7 @@ test.describe("Varsel-lenke — /fyll-ut-din-del", () => {
     expect(await requestBodyPromise).toEqual({
       representasjonstype: Representasjonstype.DEG_SELV,
       // Underenheten arbeidsgiver valgte, ikke juridisk enhet
-      arbeidsgiver: testEregOrganisasjon.organisasjon,
+      arbeidsgiver: { orgnr: korrektFormatertOrgnr, navn: "Test Bedrift AS" },
       arbeidstaker: { fnr: testUserInfo.userId, etternavn: testUserInfo.name },
       opprettetVia: OpprettetVia.MOTPART_CTA,
       prefyllFraSkjemaId: ventendeSkjemaId,
@@ -177,8 +156,7 @@ test.describe("Varsel-lenke — /fyll-ut-din-del", () => {
   test("feil ved oppslag viser feilmelding med vei videre til oversikten", async ({
     page,
   }) => {
-    await mockVentendeMotpartSoknader(page, testVentendeMotpartSoknader);
-    await mockGetEregOrganisasjonMedJuridiskEnhetIkkeFunnet(page);
+    await mockVentendeMotpartSoknaderFeiler(page);
 
     await page.goto(varselLenke);
 
