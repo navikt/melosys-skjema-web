@@ -6,7 +6,7 @@ import { normaliserBelopForApi } from "~/utils/belopFormat.ts";
 function erPositivtBelop(belop?: string): boolean {
   if (!belop) return false;
   const normalized = normaliserBelopForApi(belop);
-  return !!/^[1-9]\d*$/.test(normalized);
+  return /^[1-9]\d*$/.test(normalized);
 }
 
 /**
