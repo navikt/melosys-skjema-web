@@ -129,6 +129,11 @@ export function OrganisasjonSoker({
     (httpErrorMessage !== null && !visIngenTreff) ||
     (hovedenhet !== undefined && underenheterQuery.isError);
 
+  const erRateLimitet =
+    httpStatus === "429" ||
+    (hovedenhet !== undefined &&
+      underenheterQuery.error?.message.includes("status: 429") === true);
+
   const getErrorMessage = (): string | undefined => {
     if (hovedenhet || harTjenestefeil || visIngenTreff) {
       return undefined;
@@ -233,7 +238,11 @@ export function OrganisasjonSoker({
         <LocalAlert className="mt-4" status="error">
           <LocalAlert.Header>
             <LocalAlert.Title as="div">
-              {t("generellValidering.feilVedSok")}
+              {t(
+                erRateLimitet
+                  ? "generellValidering.rateLimitOverskredet"
+                  : "generellValidering.feilVedSok",
+              )}
             </LocalAlert.Title>
           </LocalAlert.Header>
         </LocalAlert>

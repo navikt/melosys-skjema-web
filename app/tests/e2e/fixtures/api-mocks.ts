@@ -383,13 +383,14 @@ export async function mockGetEregOrganisasjonMedJuridiskEnhetIkkeFunnet(
  */
 export async function mockGetEregOrganisasjonMedJuridiskEnhetFeiler(
   page: Page,
+  status = 500,
 ) {
   await page.route(
     "/api/ereg/organisasjon-med-juridisk-enhet/*",
     async (route) => {
       if (route.request().method() === "GET") {
         await route.fulfill({
-          status: 500,
+          status,
           contentType: "application/json",
           body: JSON.stringify({ error: "Feil" }),
         });

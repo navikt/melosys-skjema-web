@@ -263,6 +263,29 @@ test.describe("Oversikt — feilhåndtering ved API-feil", () => {
     );
     await oversiktPage.assertArbeidsgiverOrgnrIkkeIFeiltilstand();
   });
+
+  test("DEG_SELV: rate limit i organisasjonsoppslaget gir egen feilmelding", async ({
+    page,
+  }) => {
+    await setupApiMocksForOversikt(
+      page,
+      testUserInfo,
+      [],
+      emptyUtkastListe,
+      emptyInnsendteSoknader,
+    );
+    await mockGetEregOrganisasjonMedJuridiskEnhetFeiler(page, 429);
+
+    const oversiktPage = new OversiktPage(page, Representasjonstype.DEG_SELV);
+    await oversiktPage.goto();
+    await oversiktPage.assertIsVisible();
+
+    await oversiktPage.fillArbeidsgiverOrgnr(korrektFormatertOrgnr);
+    await oversiktPage.assertOrganisasjonSokFeilIsVisible(
+      translations.generellValidering.rateLimitOverskredet,
+    );
+    await oversiktPage.assertArbeidsgiverOrgnrIkkeIFeiltilstand();
+  });
 });
 
 test.describe("Oversikt — Ettersendelse-tekst i GuidePanel", () => {
