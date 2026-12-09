@@ -78,9 +78,9 @@ const tilOption = (org: { orgnr: string; navn: string }) => ({
 });
 
 /**
- * Grupperer arbeidsgiverne under overordnet enhet. Aksel fraråder å blande
- * grupper og enkeltvalg, så en virksomhet uten overordnet enhet får en egen
- * gruppe med seg selv som overskrift.
+ * Grupperer underenhetene under overordnet enhet. overordnetEnhet er valgfri
+ * i OrganisasjonDto fordi typen deles med andre endepunkter. Mangler den,
+ * blir virksomheten sin egen gruppe.
  */
 function tilGrupperteOptions(arbeidsgivere: OrganisasjonDto[]) {
   const overordnetEnhet = (org: OrganisasjonDto) => org.overordnetEnhet ?? org;
