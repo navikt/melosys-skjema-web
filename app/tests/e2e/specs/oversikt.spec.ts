@@ -418,6 +418,10 @@ test.describe("Oversikt — Start søknad POST-payload", () => {
     await oversiktPage.assertIsVisible();
 
     await oversiktPage.fillArbeidsgiverOrgnr(korrektFormatertOrgnr2);
+    await oversiktPage.assertUnderenhetHjelpetekst(
+      translations.oversiktFelles.underenhetVelgerInfoDegSelv,
+      testHovedenhet.navn,
+    );
     const valgtUnderenhet = testUnderenheter[1]!;
     await oversiktPage.selectUnderenhet(valgtUnderenhet);
 

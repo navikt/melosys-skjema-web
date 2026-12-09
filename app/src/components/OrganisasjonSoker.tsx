@@ -37,6 +37,10 @@ interface OrganisasjonSokerProperties {
   en av underenhetene dens.
   */
   brukJuridiskEnhet?: boolean;
+  /**
+  Hvem underenheten gjelder, for hjelpeteksten i underenhetsvelgeren. Uten denne er teksten nøytral.
+  */
+  underenhetGjelder?: "degSelv" | "arbeidstaker";
 }
 
 export function OrganisasjonSoker({
@@ -45,6 +49,7 @@ export function OrganisasjonSoker({
   autoFocus = false,
   initialOrgnr = "",
   brukJuridiskEnhet = false,
+  underenhetGjelder,
 }: OrganisasjonSokerProperties) {
   const { t } = useTranslation();
   const {
@@ -177,9 +182,14 @@ export function OrganisasjonSoker({
       {hovedenhet && underenheterQuery.isSuccess && underenheter.length > 0 && (
         <div className="mt-4">
           <ComboboxSingle
-            description={t("oversiktFelles.underenhetVelgerInfo", {
-              navn: hovedenhet.navn,
-            })}
+            description={t(
+              underenhetGjelder === "degSelv"
+                ? "oversiktFelles.underenhetVelgerInfoDegSelv"
+                : underenhetGjelder === "arbeidstaker"
+                  ? "oversiktFelles.underenhetVelgerInfoArbeidstaker"
+                  : "oversiktFelles.underenhetVelgerInfo",
+              { navn: hovedenhet.navn },
+            )}
             error={
               typeof formError === "string" && !valgtOrganisasjon
                 ? t(formError)

@@ -136,6 +136,7 @@ export class ArbeidstakerensLonnStegPage {
    */
   async leggTilNorskVirksomhetViaHovedenhet(
     hovedenhetOrgnr: string,
+    hovedenhetNavn: string,
     underenhet: SimpleOrganisasjonDto,
   ) {
     await this.leggTilNorskVirksomhetButton.click();
@@ -146,6 +147,15 @@ export class ArbeidstakerensLonnStegPage {
     await dialog
       .getByLabel(virksomhetFelter.organisasjonsnummer.label)
       .fill(hovedenhetOrgnr);
+
+    await expect(
+      dialog.getByText(
+        t.oversiktFelles.underenhetVelgerInfo.replace(
+          "{{navn}}",
+          () => hovedenhetNavn,
+        ),
+      ),
+    ).toBeVisible();
 
     await dialog
       .getByRole("combobox", { name: t.oversiktFelles.underenhetVelgerLabel })

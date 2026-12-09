@@ -88,6 +88,7 @@ export function ArbeidsforholdVelger({
           formFieldName={formFieldName}
           initialOrgnr={initialOrgnrErIListen ? undefined : initialOrgnr}
           label={t("oversiktFelles.arbeidsgiverOrgnrLabel")}
+          underenhetGjelder="degSelv"
         />
       )}
     </VStack>

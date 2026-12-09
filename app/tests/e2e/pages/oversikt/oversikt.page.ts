@@ -305,6 +305,12 @@ export class OversiktPage {
   /**
   OrganisasjonSoker: velg underenhet når oppgitt orgnr er en hovedenhet
   */
+  async assertUnderenhetHjelpetekst(tekst: string, hovedenhetNavn: string) {
+    await expect(
+      this.page.getByText(tekst.replace("{{navn}}", () => hovedenhetNavn)),
+    ).toBeVisible();
+  }
+
   async selectUnderenhet(underenhet: SimpleOrganisasjonDto) {
     await this.underenhetCombobox.click();
     await this.page

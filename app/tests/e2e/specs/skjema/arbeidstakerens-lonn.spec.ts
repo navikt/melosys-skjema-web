@@ -91,6 +91,7 @@ test.describe("Arbeidstakerens lønn", () => {
     const valgtUnderenhet = testUnderenheter[1]!;
     await lonnPage.leggTilNorskVirksomhetViaHovedenhet(
       testEregHovedenhet.organisasjon.orgnr,
+      testEregHovedenhet.organisasjon.navn,
       valgtUnderenhet,
     );
 

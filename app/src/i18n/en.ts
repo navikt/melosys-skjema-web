@@ -431,6 +431,10 @@ export const en = {
         "The list contains all businesses (sub-units) you have been granted access to in Altinn, grouped under their main entity.",
       underenhetVelgerLabel: "Select business (sub-unit)",
       underenhetVelgerInfo:
+        "{{navn}} is a main entity. Select the business (sub-unit).",
+      underenhetVelgerInfoDegSelv:
+        "{{navn}} is a main entity. Select the business (sub-unit) where you are employed.",
+      underenhetVelgerInfoArbeidstaker:
         "{{navn}} is a main entity. Select the business (sub-unit) where the employee is employed.",
       ingenArbeidsgivereTittel: "You have no employers available",
       ingenArbeidsgivereInfo:

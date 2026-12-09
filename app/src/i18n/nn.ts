@@ -417,6 +417,10 @@ export const nn = {
         "Lista inneheld alle verksemder (undereiningar) du har fått tilgang til i Altinn, gruppert under hovudeininga.",
       underenhetVelgerLabel: "Vel verksemd (undereining)",
       underenhetVelgerInfo:
+        "{{navn}} er ei hovudeining. Vel verksemda (undereininga).",
+      underenhetVelgerInfoDegSelv:
+        "{{navn}} er ei hovudeining. Vel verksemda (undereininga) der du er tilsett.",
+      underenhetVelgerInfoArbeidstaker:
         "{{navn}} er ei hovudeining. Vel verksemda (undereininga) der arbeidstakaren er tilsett.",
       ingenArbeidsgivereTittel: "Du har ingen arbeidsgivarar tilgjengelege",
       ingenArbeidsgivereInfo:

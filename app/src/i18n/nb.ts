@@ -414,6 +414,10 @@ export const nb = {
         "Listen inneholder alle virksomheter (underenheter) du har fått tilgang til i Altinn, gruppert under hovedenheten.",
       underenhetVelgerLabel: "Velg virksomhet (underenhet)",
       underenhetVelgerInfo:
+        "{{navn}} er en hovedenhet. Velg virksomheten (underenheten).",
+      underenhetVelgerInfoDegSelv:
+        "{{navn}} er en hovedenhet. Velg virksomheten (underenheten) der du er ansatt.",
+      underenhetVelgerInfoArbeidstaker:
         "{{navn}} er en hovedenhet. Velg virksomheten (underenheten) der arbeidstakeren er ansatt.",
       ingenArbeidsgivereTittel: "Du har ingen arbeidsgivere tilgjengelig",
       ingenArbeidsgivereInfo:
