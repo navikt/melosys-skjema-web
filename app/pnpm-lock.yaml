@@ -231,8 +231,8 @@ importers:
         specifier: 10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0))
       '@navikt/aksel-stylelint':
-        specifier: 8.23.2
-        version: 8.23.2
+        specifier: 8.24.0
+        version: 8.24.0
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -270,8 +270,8 @@ importers:
         specifier: 79.0.0
         version: 79.0.0(eslint@10.16.0(jiti@2.7.0))(typescript@6.0.3)
       globals:
-        specifier: 17.14.0
-        version: 17.14.0
+        specifier: 17.15.0
+        version: 17.15.0
       prettier:
         specifier: 3.10.1
         version: 3.10.1
@@ -891,8 +891,8 @@ packages:
   '@navikt/aksel-icons@8.23.2':
     resolution: {integrity: sha512-xeDJGv3KirGHu81ia2SCQ3unA198f0JuOUgyYVD+XYP2L9e82GsTNmC10CUjksLjK6JZgcrdJmYY7yOTJIRx2g==, tarball: https://npm.pkg.github.com/download/@navikt/aksel-icons/8.23.2/5e08ff39bcc83b9c5da45941c483c4b2b485b0a2}
 
-  '@navikt/aksel-stylelint@8.23.2':
-    resolution: {integrity: sha512-1+/+hlGmgNkx2IfF3lB8uVCT/ckfIeju1kGFVyXYbHJ+/UCT8D6p4S0CdNJzVCRx6Y5OupS/XxqHxf3Oha5+UQ==, tarball: https://npm.pkg.github.com/download/@navikt/aksel-stylelint/8.23.2/feed04f3836932e4159f94795fa1931053c72e13}
+  '@navikt/aksel-stylelint@8.24.0':
+    resolution: {integrity: sha512-11s+W8obnIK0mEGe5mYUbr6JLIesxYS1imSBnyoqDaORI181MANNskujY4Fm+lN7Oh3Op0ZkatbmWGuGnztnCw==, tarball: https://npm.pkg.github.com/download/@navikt/aksel-stylelint/8.24.0/99606a5468edd943610c21a169519b2dd71b3704}
     engines: {node: '>=18.12.0'}
 
   '@navikt/analytics-types@0.0.9':
@@ -1842,8 +1842,8 @@ packages:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
 
-  globals@17.14.0:
-    resolution: {integrity: sha512-UtdkTVyAJePQv0J2M9Xe4L0ruNSDV314XiIJsADI2Zf40bcdAonE/D/OhAU8AT99oij9mhLByb+NvA3QWZYgCg==}
+  globals@17.15.0:
+    resolution: {integrity: sha512-OyBOdPnzu9B2lFpums9/4wcyNHx4haAxY2X5PgO9LqCvXJgKYMMr/1y4TU7om/vTy4eYqRsVes1ZTJEJYKap8Q==}
     engines: {node: '>=18'}
 
   graceful-fs@4.2.11:
@@ -3309,7 +3309,7 @@ snapshots:
 
   '@navikt/aksel-icons@8.23.2': {}
 
-  '@navikt/aksel-stylelint@8.23.2': {}
+  '@navikt/aksel-stylelint@8.24.0': {}
 
   '@navikt/analytics-types@0.0.9': {}
 
@@ -4140,7 +4140,7 @@ snapshots:
       entities: 8.1.0
       eslint: 10.16.0(jiti@2.7.0)
       find-up-simple: 1.0.1
-      globals: 17.14.0
+      globals: 17.15.0
       identifier-regex: 1.1.0
       indent-string: 5.0.0
       is-builtin-module: 5.0.0
@@ -4282,7 +4282,7 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  globals@17.14.0: {}
+  globals@17.15.0: {}
 
   graceful-fs@4.2.11: {}
 
