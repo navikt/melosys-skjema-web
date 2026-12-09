@@ -370,6 +370,15 @@ export class OversiktPage {
   }
 
   /**
+  OrganisasjonSoker viser tjenestefeil som egen feilmelding under feltet
+  */
+  async assertOrganisasjonSokFeilIsVisible(melding: string) {
+    await expect(
+      this.page.getByRole("alert").filter({ hasText: melding }),
+    ).toBeVisible();
+  }
+
+  /**
    * Org-feltet er IKKE i feiltilstand (rød boks). Skiller den nye
    * warning-oppførselen fra den gamle feilboksen, som satte aria-invalid.
    */

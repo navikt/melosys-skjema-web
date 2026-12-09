@@ -1,5 +1,5 @@
 import { ExclamationmarkTriangleIcon } from "@navikt/aksel-icons";
-import { InfoCard, Loader, TextField } from "@navikt/ds-react";
+import { InfoCard, Loader, LocalAlert, TextField } from "@navikt/ds-react";
 import { ComboboxSingle } from "@navikt/ds-react/PREVIEW";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -118,25 +118,18 @@ export function OrganisasjonSoker({
   // egen warning-melding under feltet, ikke som rød feiltilstand i selve feltet.
   const visIngenTreff = httpStatus === "404";
 
-  const underenheterHttpStatus =
-    hovedenhet && underenheterQuery.isError
-      ? underenheterQuery.error.message.match(/status:\s*(\d+)/)?.[1]
-      : undefined;
+  // Tjenestefeil (ikke 404) skyldes ikke brukerens input, og vises som egen feilmelding
+  // under feltet. Feltet viser bare valideringsfeil.
+  const harTjenestefeil =
+    (httpErrorMessage !== null && !visIngenTreff) ||
+    (hovedenhet !== undefined && underenheterQuery.isError);
 
   const getErrorMessage = (): string | undefined => {
-    if (hovedenhet) {
+    if (hovedenhet || harTjenestefeil || visIngenTreff) {
       return undefined;
     }
-    if (query.isError) {
-      if (query.error instanceof ValideringError) {
-        return t("generellValidering.ugyldigOrganisasjonsnummer");
-      }
-      if (httpStatus === "429") {
-        return t("generellValidering.rateLimitOverskredet");
-      }
-      return httpStatus === "404"
-        ? undefined // vises som warning-melding via visIngenTreff
-        : t("generellValidering.feilVedSok");
+    if (query.error instanceof ValideringError) {
+      return t("generellValidering.ugyldigOrganisasjonsnummer");
     }
 
     return typeof formError === "string" ? t(formError) : undefined;
@@ -226,21 +219,14 @@ export function OrganisasjonSoker({
           </InfoCard>
         )}
 
-      {hovedenhet && underenheterQuery.isError && (
-        <InfoCard
-          className="mt-4"
-          data-color="danger"
-          role="alert"
-          size="small"
-        >
-          <InfoCard.Message icon={<ExclamationmarkTriangleIcon aria-hidden />}>
-            {t(
-              underenheterHttpStatus === "429"
-                ? "generellValidering.rateLimitOverskredet"
-                : "generellValidering.feilVedSok",
-            )}
-          </InfoCard.Message>
-        </InfoCard>
+      {harTjenestefeil && !query.isFetching && (
+        <LocalAlert className="mt-4" status="error">
+          <LocalAlert.Header>
+            <LocalAlert.Title as="div">
+              {t("generellValidering.feilVedSok")}
+            </LocalAlert.Title>
+          </LocalAlert.Header>
+        </LocalAlert>
       )}
 
       {valgtOrganisasjon && !hovedenhet && !query.isFetching && (

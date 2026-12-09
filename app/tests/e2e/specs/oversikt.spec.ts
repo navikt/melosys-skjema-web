@@ -3,6 +3,7 @@ import { OpprettetVia, Representasjonstype } from "~/types/melosysSkjemaTypes";
 import {
   interceptOpprettSoknad,
   mockGetEregOrganisasjonMedJuridiskEnhet,
+  mockGetEregOrganisasjonMedJuridiskEnhetFeiler,
   mockGetUnderenheter,
   mockHentTilganger,
   mockHentTilgangerFeiler,
@@ -238,6 +239,29 @@ test.describe("Oversikt — feilhåndtering ved API-feil", () => {
     await oversiktPage.goto();
     await oversiktPage.assertIsVisible();
     await oversiktPage.assertFullmaktFeilmelding();
+  });
+
+  test("DEG_SELV: feil i organisasjonsoppslaget vises som feilmelding, ikke som feil i feltet", async ({
+    page,
+  }) => {
+    await setupApiMocksForOversikt(
+      page,
+      testUserInfo,
+      [],
+      emptyUtkastListe,
+      emptyInnsendteSoknader,
+    );
+    await mockGetEregOrganisasjonMedJuridiskEnhetFeiler(page);
+
+    const oversiktPage = new OversiktPage(page, Representasjonstype.DEG_SELV);
+    await oversiktPage.goto();
+    await oversiktPage.assertIsVisible();
+
+    await oversiktPage.fillArbeidsgiverOrgnr(korrektFormatertOrgnr);
+    await oversiktPage.assertOrganisasjonSokFeilIsVisible(
+      translations.generellValidering.feilVedSok,
+    );
+    await oversiktPage.assertArbeidsgiverOrgnrIkkeIFeiltilstand();
   });
 });
 

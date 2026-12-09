@@ -378,6 +378,26 @@ export async function mockGetEregOrganisasjonMedJuridiskEnhetIkkeFunnet(
   );
 }
 
+/**
+ * Mock der organisasjonsoppslaget feiler med en tjenestefeil (500).
+ */
+export async function mockGetEregOrganisasjonMedJuridiskEnhetFeiler(
+  page: Page,
+) {
+  await page.route(
+    "/api/ereg/organisasjon-med-juridisk-enhet/*",
+    async (route) => {
+      if (route.request().method() === "GET") {
+        await route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "Feil" }),
+        });
+      }
+    },
+  );
+}
+
 export async function setupApiMocksForArbeidsgiver(
   page: Page,
   skjema: UtsendtArbeidstakerSkjemaDto,
