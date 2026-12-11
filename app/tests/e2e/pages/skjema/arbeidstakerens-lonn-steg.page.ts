@@ -3,6 +3,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { SKJEMA_DEFINISJON_A1 } from "~/constants/skjemaDefinisjonA1";
 import type {
   ArbeidstakerensLonnDto,
+  SimpleOrganisasjonDto,
   UtsendtArbeidstakerSkjemaDto,
 } from "~/types/melosysSkjemaTypes";
 
@@ -126,6 +127,45 @@ export class ArbeidstakerensLonnStegPage {
     await dialog.getByRole("button", { name: t.felles.lagre }).click();
 
     // Wait for modal to close
+    await expect(dialog).not.toBeVisible();
+  }
+
+  /**
+   * Opens the "Legg til norsk virksomhet" modal, types the orgnr of a hovedenhet,
+   * chooses one of its underenheter, and clicks Lagre.
+   */
+  async leggTilNorskVirksomhetViaHovedenhet(
+    hovedenhetOrgnr: string,
+    hovedenhetNavn: string,
+    underenhet: SimpleOrganisasjonDto,
+  ) {
+    await this.leggTilNorskVirksomhetButton.click();
+
+    const dialog = this.page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    await dialog
+      .getByLabel(virksomhetFelter.organisasjonsnummer.label)
+      .fill(hovedenhetOrgnr);
+
+    await expect(
+      dialog.getByText(
+        t.oversiktFelles.underenhetVelgerInfo.replace(
+          "{{navn}}",
+          () => hovedenhetNavn,
+        ),
+      ),
+    ).toBeVisible();
+
+    await dialog
+      .getByRole("combobox", { name: t.oversiktFelles.underenhetVelgerLabel })
+      .click();
+    await this.page
+      .getByRole("option", { name: `${underenhet.navn} (${underenhet.orgnr})` })
+      .click();
+
+    await dialog.getByRole("button", { name: t.felles.lagre }).click();
+
     await expect(dialog).not.toBeVisible();
   }
 

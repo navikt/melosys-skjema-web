@@ -413,9 +413,15 @@ export const nn = {
       arbeidsgiverOrgnrLabel: "Organisasjonsnummer til arbeidsgivar",
       arbeidsgiverVelgerLabel:
         "Vel arbeidsgivar (organisasjonsnummer eller -namn)",
-      arbeidsgiverVelgerPlaceholder: "Organisasjonsnummer eller -namn",
       arbeidsgiverVelgerInfo:
-        "Lista inneheld alle arbeidsgivarar du har fått tilgang til i Altinn.",
+        "Lista inneheld alle verksemder (undereiningar) du har fått tilgang til i Altinn, gruppert under hovudeininga.",
+      underenhetVelgerLabel: "Vel verksemd (undereining)",
+      underenhetVelgerInfo:
+        "{{navn}} er ei hovudeining. Vel verksemda (undereininga).",
+      underenhetVelgerInfoDegSelv:
+        "{{navn}} er ei hovudeining. Vel verksemda (undereininga) der du er tilsett.",
+      underenhetVelgerInfoArbeidstaker:
+        "{{navn}} er ei hovudeining. Vel verksemda (undereininga) der arbeidstakaren er tilsett.",
       ingenArbeidsgivereTittel: "Du har ingen arbeidsgivarar tilgjengelege",
       ingenArbeidsgivereInfo:
         "For å kunne fylle ut søknad på vegner av ein arbeidsgivar, må du ha fått delegert tilgang til verksemda i Altinn.",
@@ -527,6 +533,8 @@ export const nn = {
         "Du må svare på om verksemda tilhøyrer same konsern",
       ansettelsesformErPakrevd: "Du må velje ei tilsetjingsform",
       organisasjonIkkeFunnet: "Fann ingen organisasjon med dette nummeret",
+      ingenUnderenheterFunnet:
+        "Fann ingen aktive verksemder (undereiningar) under denne hovudeininga. Oppgi organisasjonsnummeret til verksemda.",
       feilVedSok: "Noko gjekk gale ved søk. Prøv igjen seinare.",
       ugyldigOrganisasjonsnummer: "Organisasjonsnummeret er ugyldig",
       rateLimitOverskredet:

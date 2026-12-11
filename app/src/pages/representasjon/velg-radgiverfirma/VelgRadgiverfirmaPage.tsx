@@ -46,6 +46,7 @@ export function VelgRadgiverfirmaPage() {
 
           <OrganisasjonSoker
             autoFocus
+            brukJuridiskEnhet
             formFieldName="radgiverfirma"
             label={t("velgRadgiverfirma.sokPaVirksomhet")}
           />
