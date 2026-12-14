@@ -16,7 +16,7 @@
   "author": "NAV",
   "license": "MIT",
   "dependencies": {
-    "@navikt/nav-dekoratoren-moduler": "4.6.1",
+    "@navikt/nav-dekoratoren-moduler": "5.0.0",
     "@navikt/oasis": "4.2.3",
     "@navikt/vite-mode": "1.0.1",
     "@opentelemetry/api": "1.10.0",
