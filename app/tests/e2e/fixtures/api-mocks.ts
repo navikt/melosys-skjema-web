@@ -307,6 +307,22 @@ export async function mockGetEregOrganisasjon(
   });
 }
 
+export async function mockGetUnderenheter(
+  page: Page,
+  underenheter: SimpleOrganisasjonDto[],
+) {
+  await page.route("/api/ereg/organisasjon/*/underenheter", async (route) => {
+    if (route.request().method() !== "GET") {
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(underenheter),
+    });
+  });
+}
+
 export async function mockGetEregOrganisasjonMedJuridiskEnhet(
   page: Page,
   response?: OrganisasjonMedJuridiskEnhetDto,
@@ -329,6 +345,7 @@ export async function mockGetEregOrganisasjonMedJuridiskEnhet(
           return {
             organisasjon: { orgnr, navn: "Test Organisasjon AS" },
             juridiskEnhet: { orgnr, navn: "Test Organisasjon AS" },
+            erUnderenhet: true,
           };
         })();
       await route.fulfill({
@@ -355,6 +372,27 @@ export async function mockGetEregOrganisasjonMedJuridiskEnhetIkkeFunnet(
           status: 404,
           contentType: "application/json",
           body: JSON.stringify({ error: "Fant ingen organisasjon" }),
+        });
+      }
+    },
+  );
+}
+
+/**
+ * Mock der organisasjonsoppslaget feiler med en tjenestefeil (500).
+ */
+export async function mockGetEregOrganisasjonMedJuridiskEnhetFeiler(
+  page: Page,
+  status = 500,
+) {
+  await page.route(
+    "/api/ereg/organisasjon-med-juridisk-enhet/*",
+    async (route) => {
+      if (route.request().method() === "GET") {
+        await route.fulfill({
+          status,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "Feil" }),
         });
       }
     },
@@ -775,6 +813,19 @@ export async function mockVentendeMotpartSoknader(
         status: 200,
         contentType: "application/json",
         body: JSON.stringify(response),
+      });
+    },
+  );
+}
+
+export async function mockVentendeMotpartSoknaderFeiler(page: Page) {
+  await page.route(
+    "/api/skjema/utsendt-arbeidstaker/ventende-motpart-soknader",
+    async (route) => {
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "Det oppstod en uventet feil" }),
       });
     },
   );

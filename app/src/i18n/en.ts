@@ -427,9 +427,15 @@ export const en = {
       arbeidsgiverTittel: "Employer",
       arbeidsgiverOrgnrLabel: "Employer's organization number",
       arbeidsgiverVelgerLabel: "Select employer (Organization number or name)",
-      arbeidsgiverVelgerPlaceholder: "Organization number or name",
       arbeidsgiverVelgerInfo:
-        "The list contains all employers you have been granted access to in Altinn.",
+        "The list contains all businesses (sub-units) you have been granted access to in Altinn, grouped under their main entity.",
+      underenhetVelgerLabel: "Select business (sub-unit)",
+      underenhetVelgerInfo:
+        "{{navn}} is a main entity. Select the business (sub-unit).",
+      underenhetVelgerInfoDegSelv:
+        "{{navn}} is a main entity. Select the business (sub-unit) where you are employed.",
+      underenhetVelgerInfoArbeidstaker:
+        "{{navn}} is a main entity. Select the business (sub-unit) where the employee is employed.",
       ingenArbeidsgivereTittel: "You have no employers available",
       ingenArbeidsgivereInfo:
         "To submit an application on behalf of an employer, you must have been delegated authorizations by the company in Altinn",
@@ -543,6 +549,8 @@ export const en = {
         "You must answer whether the company is part of the same corporate group",
       ansettelsesformErPakrevd: "You must select an employment form",
       organisasjonIkkeFunnet: "No organization found with this number",
+      ingenUnderenheterFunnet:
+        "No active businesses (sub-units) found under this main entity. Enter the organization number of the business.",
       feilVedSok: "Something went wrong with the search. Try again later.",
       ugyldigOrganisasjonsnummer: "The organization number is invalid",
       rateLimitOverskredet:

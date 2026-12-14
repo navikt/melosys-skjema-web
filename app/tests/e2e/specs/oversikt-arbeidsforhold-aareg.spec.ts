@@ -86,9 +86,7 @@ test.describe("Oversikt — arbeidsforhold fra Aa-registeret (DEG_SELV)", () => 
     await oversiktPage.goto();
     await oversiktPage.selectAnnenArbeidsgiver();
     await oversiktPage.fillArbeidsgiverOrgnr(korrektFormatertOrgnr);
-    await oversiktPage.waitForOrgLookup(
-      testEregOrganisasjon.juridiskEnhet.navn,
-    );
+    await oversiktPage.waitForOrgLookup(testEregOrganisasjon.organisasjon.navn);
 
     await oversiktPage.clickStartSoknad();
     await new SkjemaStartPage(page).bekreftOgStart(
@@ -98,7 +96,7 @@ test.describe("Oversikt — arbeidsforhold fra Aa-registeret (DEG_SELV)", () => 
     expect(await requestBodyPromise).toEqual({
       opprettetVia: OpprettetVia.ORDINAER,
       representasjonstype: Representasjonstype.DEG_SELV,
-      arbeidsgiver: testEregOrganisasjon.juridiskEnhet,
+      arbeidsgiver: testEregOrganisasjon.organisasjon,
       arbeidstaker: {
         fnr: testUserInfo.userId,
         etternavn: testUserInfo.name,

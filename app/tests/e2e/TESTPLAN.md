@@ -157,6 +157,7 @@ test.describe('StegNavn', () => {
 | ------------------------------------------------------------- |
 | Arbeidsgiver betaler alt (Ja)                                 |
 | Ikke alt — legg til norsk virksomhet                          |
+| Ikke alt — hovedenhet gir valg av underenhet, som lagres      |
 | Ikke alt — legg til utenlandsk virksomhet                     |
 
 ### `arbeidssituasjon.spec.ts`

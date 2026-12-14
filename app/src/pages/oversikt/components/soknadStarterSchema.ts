@@ -30,7 +30,7 @@ export const soknadStarterSchema = z
         orgnr: z.string().min(1),
         navn: z.string().min(1),
       })
-      .optional(),
+      .nullish(),
     arbeidstaker: z
       .object({
         fnr: z.string().min(1),

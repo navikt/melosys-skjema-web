@@ -278,6 +278,11 @@ function SoknadStarterContent({
           formFieldName="arbeidsgiver"
           initialOrgnr={initialArbeidsgiverOrgnr}
           label={t("oversiktFelles.arbeidsgiverOrgnrLabel")}
+          underenhetGjelder={
+            representasjonstype === Representasjonstype.DEG_SELV
+              ? "degSelv"
+              : "arbeidstaker"
+          }
         />
       );
     }

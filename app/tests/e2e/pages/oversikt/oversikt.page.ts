@@ -38,6 +38,7 @@ export class OversiktPage {
   // SoknadStarter form elements
   readonly arbeidsgiverOrgnrInput: Locator;
   readonly arbeidsgiverCombobox: Locator;
+  readonly underenhetCombobox: Locator;
   readonly arbeidsforholdSelect: Locator;
   readonly skalFylleUtJaRadio: Locator;
   readonly skalFylleUtNeiRadio: Locator;
@@ -91,6 +92,11 @@ export class OversiktPage {
     // ARBEIDSGIVER/RADGIVER: Combobox for selecting arbeidsgiver from Altinn list
     this.arbeidsgiverCombobox = page.getByRole("combobox", {
       name: translations.oversiktFelles.arbeidsgiverVelgerLabel,
+    });
+
+    // OrganisasjonSoker: velger for underenhet når oppgitt orgnr er en hovedenhet
+    this.underenhetCombobox = page.getByRole("combobox", {
+      name: translations.oversiktFelles.underenhetVelgerLabel,
     });
 
     // DEG_SELV med Aa-reg-toggle: nedtrekksliste med arbeidsgivere fra Aa-registeret
@@ -277,6 +283,42 @@ export class OversiktPage {
   }
 
   /**
+  Åpne arbeidsgivervelgeren og sjekk at hovedenheten er gruppeoverskrift, ikke et valg
+  */
+  async assertHovedenhetErGruppeoverskrift(
+    hovedenhet: SimpleOrganisasjonDto,
+    underenheter: SimpleOrganisasjonDto[],
+  ) {
+    await this.arbeidsgiverCombobox.click();
+    const gruppe = this.page.getByRole("group", {
+      name: `${hovedenhet.navn} (${hovedenhet.orgnr})`,
+    });
+    await expect(gruppe).toBeVisible();
+    await expect(gruppe.getByRole("option")).toHaveText(
+      underenheter.map((org) => `${org.navn} (${org.orgnr})`),
+    );
+    await expect(
+      this.page.getByRole("option", { name: new RegExp(hovedenhet.orgnr) }),
+    ).toHaveCount(0);
+  }
+
+  /**
+  OrganisasjonSoker: velg underenhet når oppgitt orgnr er en hovedenhet
+  */
+  async assertUnderenhetHjelpetekst(tekst: string, hovedenhetNavn: string) {
+    await expect(
+      this.page.getByText(tekst.replace("{{navn}}", () => hovedenhetNavn)),
+    ).toBeVisible();
+  }
+
+  async selectUnderenhet(underenhet: SimpleOrganisasjonDto) {
+    await this.underenhetCombobox.click();
+    await this.page
+      .getByRole("option", { name: `${underenhet.navn} (${underenhet.orgnr})` })
+      .click();
+  }
+
+  /**
   Click "Ja" on the "Skal du fylle ut for arbeidstaker?" radio
   */
   async selectSkalFylleUtJa() {
@@ -330,6 +372,15 @@ export class OversiktPage {
       this.page.getByText(
         translations.generellValidering.organisasjonIkkeFunnet,
       ),
+    ).toBeVisible();
+  }
+
+  /**
+  OrganisasjonSoker viser tjenestefeil som egen feilmelding under feltet
+  */
+  async assertOrganisasjonSokFeilIsVisible(melding: string) {
+    await expect(
+      this.page.getByRole("alert").filter({ hasText: melding }),
     ).toBeVisible();
   }
 

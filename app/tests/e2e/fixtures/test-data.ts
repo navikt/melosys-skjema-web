@@ -317,8 +317,32 @@ Arbeidsgiver org used in ARBEIDSGIVER/RADGIVER flows (from Altinn tilganger)
 export const testArbeidsgiverOrganization: OrganisasjonDto = {
   orgnr: korrektFormatertOrgnr,
   navn: "Arbeidsgiveren AS",
-  organisasjonsform: "AS",
+  organisasjonsform: "BEDR",
+  overordnetEnhet: { orgnr: "999888777", navn: "Arbeidsgiveren Konsern AS" },
 };
+
+/**
+To underenheter under samme hovedenhet i Altinn (ARBEIDSGIVER/RADGIVER)
+*/
+export const testHovedenhet: SimpleOrganisasjonDto = {
+  orgnr: korrektFormatertOrgnr2,
+  navn: "Fjellkjeden AS",
+};
+
+export const testUnderenheterIAltinn: OrganisasjonDto[] = [
+  {
+    orgnr: "912345610",
+    navn: "Fjellkjeden AS avd. Bergen",
+    organisasjonsform: "BEDR",
+    overordnetEnhet: testHovedenhet,
+  },
+  {
+    orgnr: "923456783",
+    navn: "Fjellkjeden AS avd. Oslo",
+    organisasjonsform: "BEDR",
+    overordnetEnhet: testHovedenhet,
+  },
+];
 
 /**
 Arbeidsgivere der innlogget bruker har aktive arbeidsforhold i Aa-registeret (DEG_SELV)
@@ -343,6 +367,7 @@ export const testRadgiverfirmaOrganisasjon: OrganisasjonMedJuridiskEnhetDto = {
   antallAnsatte: 50,
   organisasjon: { orgnr: testRadgiverfirmaOrgnr, navn: "Rådgiver Filial" },
   juridiskEnhet: { orgnr: testRadgiverfirmaOrgnr, navn: "Rådgiverfirma AS" },
+  erUnderenhet: true,
 };
 
 /**
@@ -356,8 +381,24 @@ export const testEregOrganisasjon: OrganisasjonMedJuridiskEnhetDto = {
     orgnr: korrektFormatertOrgnr,
     navn: "Arbeidsgiver Virksomhet",
   },
-  juridiskEnhet: { orgnr: korrektFormatertOrgnr, navn: "Arbeidsgiver AS" },
+  juridiskEnhet: { orgnr: "999888777", navn: "Arbeidsgiver AS" },
+  erUnderenhet: true,
 };
+
+/**
+Ereg-svar når det oppgis organisasjonsnummeret til en hovedenhet i OrganisasjonSoker
+*/
+export const testEregHovedenhet: OrganisasjonMedJuridiskEnhetDto = {
+  erStatligArbeidsgiver: false,
+  erNorskregistrertUtenlandskForetak: false,
+  antallAnsatte: 50,
+  organisasjon: testHovedenhet,
+  juridiskEnhet: testHovedenhet,
+  erUnderenhet: false,
+};
+
+export const testUnderenheter: SimpleOrganisasjonDto[] =
+  testUnderenheterIAltinn.map(({ orgnr, navn }) => ({ orgnr, navn }));
 
 // ============ Kombinert (arbeidsgiver og arbeidstakers del) test data ============
 

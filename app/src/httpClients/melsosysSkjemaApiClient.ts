@@ -348,6 +348,36 @@ export async function postFamiliemedlemmer(
   return postStegData(skjemaId, StegKey.FAMILIEMEDLEMMER, request);
 }
 
+export const getUnderenheterQuery = (orgnummer: string) =>
+  queryOptions<SimpleOrganisasjonDto[]>({
+    queryKey: ["ereg", "underenheter", orgnummer],
+    queryFn: () => fetchUnderenheter(orgnummer),
+    staleTime: 60 * 60 * 1000,
+    gcTime: 120 * 60 * 1000,
+    retry: false,
+  });
+
+async function fetchUnderenheter(
+  orgnummer: string,
+): Promise<SimpleOrganisasjonDto[]> {
+  if (!organisasjonsnummerHarGyldigFormat(orgnummer)) {
+    throw new ValideringError(`Ugyldig organisasjonsnummer: ${orgnummer}`);
+  }
+
+  const response = await fetch(
+    `${API_PROXY_URL}/ereg/organisasjon/${orgnummer}/underenheter`,
+    {
+      method: "GET",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  return response.json();
+}
+
 export const getOrganisasjonMedJuridiskEnhetQuery = (orgnummer: string) =>
   queryOptions<OrganisasjonMedJuridiskEnhetDto>({
     queryKey: ["ereg", "organisasjon-med-juridisk-enhet", orgnummer],
