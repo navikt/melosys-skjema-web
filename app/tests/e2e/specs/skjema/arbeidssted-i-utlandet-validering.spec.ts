@@ -3,7 +3,7 @@ import { ArbeidsstedType } from "~/types/melosysSkjemaTypes";
 import { setupApiMocksForArbeidsgiver } from "../../fixtures/api-mocks";
 import { test } from "../../fixtures/test";
 import {
-  testArbeidsgiverSkjema,
+  testArbeidsgiverSkjemaMedUtsendelseLand,
   testOrganization,
   testUserInfo,
 } from "../../fixtures/test-data";
@@ -15,11 +15,14 @@ test.describe("Arbeidssted i utlandet - validering", () => {
   test.beforeEach(async ({ page }) => {
     await setupApiMocksForArbeidsgiver(
       page,
-      testArbeidsgiverSkjema,
+      testArbeidsgiverSkjemaMedUtsendelseLand,
       [testOrganization],
       testUserInfo,
     );
-    stegPage = new ArbeidsstedIUtlandetStegPage(page, testArbeidsgiverSkjema);
+    stegPage = new ArbeidsstedIUtlandetStegPage(
+      page,
+      testArbeidsgiverSkjemaMedUtsendelseLand,
+    );
     await stegPage.goto();
     await stegPage.assertIsVisible();
   });

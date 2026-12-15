@@ -213,6 +213,33 @@ export class UtsendingsperiodeOgLandStegPage {
     await this.utsendelseLandCombobox.selectOption(land);
   }
 
+  /**
+  Statlig arbeidsgiver velger land i en søkbar flervalgsliste i stedet for en nedtrekksliste.
+  */
+  async velgFlereLand(landNavn: string[]) {
+    for (const navn of landNavn) {
+      await this.utsendelseLandCombobox.fill(navn);
+      await this.page.getByRole("option", { name: navn, exact: true }).click();
+    }
+  }
+
+  async assertKanVelgeFlereLand() {
+    await expect(
+      this.page.getByText(
+        translations.utsendingsperiodeOgLandSteg.duKanVelgeFlereLand,
+      ),
+    ).toBeVisible();
+  }
+
+  async assertKanIkkeVelgeFlereLand() {
+    await expect(this.utsendelseLandCombobox).toBeVisible();
+    await expect(
+      this.page.getByText(
+        translations.utsendingsperiodeOgLandSteg.duKanVelgeFlereLand,
+      ),
+    ).not.toBeVisible();
+  }
+
   async lagreOgFortsett() {
     await this.lagreOgFortsettButton.click();
   }

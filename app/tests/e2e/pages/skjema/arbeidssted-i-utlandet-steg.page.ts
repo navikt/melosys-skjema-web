@@ -3,12 +3,18 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { SKJEMA_DEFINISJON_A1 } from "~/constants/skjemaDefinisjonA1";
 import type {
   ArbeidsstedIUtlandetDto,
+  LandKode,
+  UtsendingsperiodeOgLandDto,
   UtsendtArbeidstakerSkjemaDto,
 } from "~/types/melosysSkjemaTypes";
 
 import type { RadioButtonGroupJaNeiLocator } from "../../../types/playwright-types";
 import { mockFetchSkjema } from "../../fixtures/api-mocks";
-import { akselTranslations, translations } from "../../utils/translations";
+import {
+  akselTranslations,
+  medLand,
+  translations,
+} from "../../utils/translations";
 
 // Hent felter fra statiske definisjoner
 const arbeidsstedIUtlandet =
@@ -33,6 +39,7 @@ const feilmeldinger = {
   // På land
   duMaVelgeFastEllerVekslende:
     translations.arbeidsstedIUtlandetSteg.duMaVelgeFastEllerVekslende,
+  duMaVelgeLandForst: translations.arbeidsstedIUtlandetSteg.duMaVelgeLandForst,
   duMaSvarePaOmDetErHjemmekontor:
     translations.arbeidsstedIUtlandetSteg.duMaSvarePaOmDetErHjemmekontor,
   vegadresseErPakrevd:
@@ -72,6 +79,22 @@ const feilmeldinger = {
     translations.arbeidsstedIUtlandetSteg.vanligHjemmebaseNavnErPakrevd,
 };
 
+/**
+Spørsmålet om fast eller vekslende arbeidssted og adressefeltene for ett utsendelsesland.
+*/
+export interface ArbeidsstedForLand {
+  fastEllerVekslendeRadioGroup: {
+    FAST: Locator;
+    VEKSLENDE: Locator;
+  };
+  fastEllerVekslendeFieldset: Locator;
+  vegadresseInput: Locator;
+  nummerInput: Locator;
+  postkodeInput: Locator;
+  byStedInput: Locator;
+  landInput: Locator;
+}
+
 export class ArbeidsstedIUtlandetStegPage {
   readonly page: Page;
   readonly skjema: UtsendtArbeidstakerSkjemaDto;
@@ -83,14 +106,7 @@ export class ArbeidsstedIUtlandetStegPage {
   readonly navnPaVirksomhetInput: Locator;
 
   // På land felter
-  readonly fastEllerVekslendeRadioGroup: {
-    FAST: Locator;
-    VEKSLENDE: Locator;
-  };
-  readonly vegadresseInput: Locator;
-  readonly nummerInput: Locator;
-  readonly postkodeInput: Locator;
-  readonly byStedInput: Locator;
+  readonly utsendelseLand: LandKode[];
   readonly erHjemmekontorRadioGroup: RadioButtonGroupJaNeiLocator;
 
   // Offshore felter
@@ -131,6 +147,12 @@ export class ArbeidsstedIUtlandetStegPage {
     this.page = page;
     this.skjema = skjema;
     this.erArbeidstaker = erArbeidstaker;
+    this.utsendelseLand =
+      (
+        skjema.data as {
+          utsendingsperiodeOgLand?: UtsendingsperiodeOgLandDto;
+        }
+      ).utsendingsperiodeOgLand?.utsendelseLand ?? [];
     const landFelter = erArbeidstaker ? paLandArbeidstakerFelter : paLandFelter;
     this.heading = page.getByRole("heading", {
       name: arbeidsstedIUtlandet.tittel,
@@ -144,23 +166,6 @@ export class ArbeidsstedIUtlandetStegPage {
     );
 
     // På land
-    const fastEllerVekslendeGroup = page.getByRole("radiogroup", {
-      name: landFelter.fastEllerVekslendeArbeidssted.label,
-    });
-    this.fastEllerVekslendeRadioGroup = {
-      FAST: fastEllerVekslendeGroup.getByRole("radio", {
-        name: landFelter.fastEllerVekslendeArbeidssted.alternativer[0].label,
-      }),
-      VEKSLENDE: fastEllerVekslendeGroup.getByRole("radio", {
-        name: landFelter.fastEllerVekslendeArbeidssted.alternativer[1].label,
-      }),
-    };
-
-    this.vegadresseInput = page.getByLabel(landFelter.vegadresse.label);
-    this.nummerInput = page.getByLabel(landFelter.nummer.label);
-    this.postkodeInput = page.getByLabel(landFelter.postkode.label);
-    this.byStedInput = page.getByLabel(landFelter.bySted.label);
-
     const erHjemmekontorGroup = page.getByRole("radiogroup", {
       name: paLandFelter.erHjemmekontor.label,
     });
@@ -251,12 +256,6 @@ export class ArbeidsstedIUtlandetStegPage {
     });
   }
 
-  private fastEllerVekslendeFieldset() {
-    return this.page.getByRole("radiogroup", {
-      name: paLandFelter.fastEllerVekslendeArbeidssted.label,
-    });
-  }
-
   private erHjemmekontorFieldset() {
     return this.page.getByRole("radiogroup", {
       name: paLandFelter.erHjemmekontor.label,
@@ -279,6 +278,71 @@ export class ArbeidsstedIUtlandetStegPage {
     return this.page.getByRole("radiogroup", {
       name: omBordPaFlyFelter.erVanligHjemmebase.label,
     });
+  }
+
+  /**
+  Arbeidsstedet i første utsendelsesland, som er det eneste når bare ett land er valgt.
+  */
+  private get forsteArbeidssted(): ArbeidsstedForLand {
+    const [land] = this.utsendelseLand;
+    if (!land) {
+      throw new Error(
+        "Skjemaet i testen mangler utsendelsesland, så arbeidssted på land har ingen felter",
+      );
+    }
+    return this.arbeidsstedFor(land);
+  }
+
+  /**
+  Feltene for arbeidssted på land i ett av utsendelseslandene.
+  */
+  arbeidsstedFor(land: LandKode): ArbeidsstedForLand {
+    const landFelter = this.erArbeidstaker
+      ? paLandArbeidstakerFelter
+      : paLandFelter;
+    const gruppe = this.page.getByRole("group", {
+      name: translations.land[land],
+      exact: true,
+    });
+    const fastEllerVekslendeFieldset = gruppe.getByRole("radiogroup", {
+      name: medLand(landFelter.fastEllerVekslendeArbeidssted.label, land),
+    });
+    return {
+      fastEllerVekslendeRadioGroup: {
+        FAST: fastEllerVekslendeFieldset.getByRole("radio", {
+          name: landFelter.fastEllerVekslendeArbeidssted.alternativer[0].label,
+        }),
+        VEKSLENDE: fastEllerVekslendeFieldset.getByRole("radio", {
+          name: landFelter.fastEllerVekslendeArbeidssted.alternativer[1].label,
+        }),
+      },
+      fastEllerVekslendeFieldset,
+      vegadresseInput: gruppe.getByLabel(landFelter.vegadresse.label),
+      nummerInput: gruppe.getByLabel(landFelter.nummer.label),
+      postkodeInput: gruppe.getByLabel(landFelter.postkode.label),
+      byStedInput: gruppe.getByLabel(landFelter.bySted.label),
+      landInput: gruppe.getByLabel(landFelter.land.label, { exact: true }),
+    };
+  }
+
+  get fastEllerVekslendeRadioGroup() {
+    return this.forsteArbeidssted.fastEllerVekslendeRadioGroup;
+  }
+
+  get vegadresseInput() {
+    return this.forsteArbeidssted.vegadresseInput;
+  }
+
+  get nummerInput() {
+    return this.forsteArbeidssted.nummerInput;
+  }
+
+  get postkodeInput() {
+    return this.forsteArbeidssted.postkodeInput;
+  }
+
+  get byStedInput() {
+    return this.forsteArbeidssted.byStedInput;
   }
 
   async goto() {
@@ -397,9 +461,15 @@ export class ArbeidsstedIUtlandetStegPage {
 
   async assertDuMaVelgeFastEllerVekslendeIsVisible() {
     await expect(
-      this.fastEllerVekslendeFieldset().getByText(
+      this.forsteArbeidssted.fastEllerVekslendeFieldset.getByText(
         feilmeldinger.duMaVelgeFastEllerVekslende,
       ),
+    ).toBeVisible();
+  }
+
+  async assertDuMaVelgeLandForstIsVisible() {
+    await expect(
+      this.page.getByText(feilmeldinger.duMaVelgeLandForst),
     ).toBeVisible();
   }
 

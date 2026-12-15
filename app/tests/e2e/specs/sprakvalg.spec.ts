@@ -105,7 +105,7 @@ test.describe("Språkvalg", () => {
           skalJobbeForFlereVirksomheter: false,
         },
         utsendingsperiodeOgLand: {
-          utsendelseLand: formFieldValues.utsendelseLand.value,
+          utsendelseLand: [formFieldValues.utsendelseLand.value],
           utsendelsePeriode: formFieldValues.periode,
         },
         familiemedlemmer: { skalHaMedFamiliemedlemmer: false },

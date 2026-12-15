@@ -2,7 +2,11 @@ import { FormSummary, HStack } from "@navikt/ds-react";
 import { useTranslation } from "react-i18next";
 
 import type { StegIkon } from "~/pages/skjema/components/Fremgangsindikator.tsx";
-import type { SeksjonDefinisjonDto } from "~/types/melosysSkjemaTypes.ts";
+import type {
+  LandKode,
+  SeksjonDefinisjonDto,
+} from "~/types/melosysSkjemaTypes.ts";
+import { medLandILedetekst } from "~/utils/landListe.ts";
 
 import { FeltOppsummering } from "./FeltOppsummering.tsx";
 
@@ -11,11 +15,13 @@ interface SeksjonOppsummeringProperties {
   data: Record<string, unknown>;
   editHref?: string;
   icon?: StegIkon;
+  feltLand?: Record<string, LandKode>;
 }
 
 export function SeksjonOppsummering({
   data,
   editHref,
+  feltLand,
   icon,
   seksjon,
 }: SeksjonOppsummeringProperties) {
@@ -45,7 +51,14 @@ export function SeksjonOppsummering({
       </FormSummary.Header>
       <FormSummary.Answers>
         {felterMedData.map(([feltNavn, felt]) => (
-          <FeltOppsummering felt={felt} key={feltNavn} verdi={data[feltNavn]} />
+          <FeltOppsummering
+            felt={{
+              ...felt,
+              label: medLandILedetekst(felt.label, feltLand?.[feltNavn], t),
+            }}
+            key={feltNavn}
+            verdi={data[feltNavn]}
+          />
         ))}
       </FormSummary.Answers>
       {editHref && (

@@ -8,7 +8,7 @@
 
 const SKJEMA_DEFINISJON_A1_NB = {
   type: "UTSENDT_ARBEIDSTAKER",
-  versjon: "6",
+  versjon: "7",
   seksjoner: {
     utsendingsperiodeOgLand: {
       tittel: "Utenlandsperiode og land",
@@ -518,7 +518,7 @@ const SKJEMA_DEFINISJON_A1_NB = {
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
           label:
-            "Har arbeidstakeren fast arbeidssted i dette landet eller veksler det ofte?",
+            "Har arbeidstakeren fast arbeidssted i {land}, eller veksler det ofte?",
           pakrevd: true,
           alternativer: [
             {
@@ -575,8 +575,7 @@ const SKJEMA_DEFINISJON_A1_NB = {
         },
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
-          label:
-            "Har du fast arbeidssted i dette landet, eller veksler det ofte?",
+          label: "Har du fast arbeidssted i {land}, eller veksler det ofte?",
           pakrevd: true,
           alternativer: [
             {
@@ -856,7 +855,7 @@ const SKJEMA_DEFINISJON_A1_NB = {
 
 const SKJEMA_DEFINISJON_A1_NN = {
   type: "UTSENDT_ARBEIDSTAKER",
-  versjon: "6",
+  versjon: "7",
   seksjoner: {
     utsendingsperiodeOgLand: {
       tittel: "Utsendingsperiode og land",
@@ -1369,7 +1368,7 @@ const SKJEMA_DEFINISJON_A1_NN = {
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
           label:
-            "Har arbeidstakaren fast arbeidsstad i dette landet, eller vekslar det ofte?",
+            "Har arbeidstakaren fast arbeidsstad i {land}, eller vekslar det ofte?",
           pakrevd: true,
           alternativer: [
             {
@@ -1426,8 +1425,7 @@ const SKJEMA_DEFINISJON_A1_NN = {
         },
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
-          label:
-            "Har du fast arbeidsstad i dette landet, eller vekslar det ofte?",
+          label: "Har du fast arbeidsstad i {land}, eller vekslar det ofte?",
           pakrevd: true,
           alternativer: [
             {
@@ -1707,7 +1705,7 @@ const SKJEMA_DEFINISJON_A1_NN = {
 
 const SKJEMA_DEFINISJON_A1_EN = {
   type: "UTSENDT_ARBEIDSTAKER",
-  versjon: "6",
+  versjon: "7",
   seksjoner: {
     utsendingsperiodeOgLand: {
       tittel: "Posting Period and Country",
@@ -2222,7 +2220,7 @@ const SKJEMA_DEFINISJON_A1_EN = {
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
           label:
-            "Does the employee have a fixed place of work in this country or does it vary frequently?",
+            "Does the employee have a fixed place of work in {land}, or does it vary frequently?",
           pakrevd: true,
           alternativer: [
             {
@@ -2280,7 +2278,7 @@ const SKJEMA_DEFINISJON_A1_EN = {
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
           label:
-            "Do you have a fixed place of work in this country, or does it vary frequently?",
+            "Do you have a fixed place of work in {land}, or does it vary frequently?",
           pakrevd: true,
           alternativer: [
             {

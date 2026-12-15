@@ -180,13 +180,16 @@ function InnsendtSkjemaPageContent({
           <Heading level="2" size="medium">
             {t("innsendtSkjema.arbeidstakersDel")}
           </Heading>
-          {arbeidstakerSeksjoner.map(({ seksjonNavn, seksjon, data }) => (
-            <SeksjonOppsummering
-              data={data}
-              key={seksjonNavn}
-              seksjon={seksjon}
-            />
-          ))}
+          {arbeidstakerSeksjoner.map(
+            ({ seksjonNavn, seksjon, data, feltLand }) => (
+              <SeksjonOppsummering
+                data={data}
+                feltLand={feltLand}
+                key={seksjonNavn}
+                seksjon={seksjon}
+              />
+            ),
+          )}
         </VStack>
       )}
 
@@ -195,13 +198,16 @@ function InnsendtSkjemaPageContent({
           <Heading level="2" size="medium">
             {t("innsendtSkjema.arbeidsgiverDel")}
           </Heading>
-          {arbeidsgiverSeksjoner.map(({ seksjonNavn, seksjon, data }) => (
-            <SeksjonOppsummering
-              data={data}
-              key={seksjonNavn}
-              seksjon={seksjon}
-            />
-          ))}
+          {arbeidsgiverSeksjoner.map(
+            ({ seksjonNavn, seksjon, data, feltLand }) => (
+              <SeksjonOppsummering
+                data={data}
+                feltLand={feltLand}
+                key={seksjonNavn}
+                seksjon={seksjon}
+              />
+            ),
+          )}
         </VStack>
       )}
 

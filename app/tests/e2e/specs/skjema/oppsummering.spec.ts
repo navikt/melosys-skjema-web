@@ -6,6 +6,7 @@ import {
   ArbeidstakerensLonnDto,
   FamiliemedlemmerDto,
   FastEllerVekslendeArbeidssted,
+  LandKode,
   PaLandDto,
   SkatteforholdOgInntektDto,
   TilleggsopplysningerDto,
@@ -35,7 +36,7 @@ import { translations } from "../../utils/translations";
 test.describe("Oppsummering", () => {
   test.describe("Arbeidstaker", () => {
     const utsendingsperiodeOgLandData = {
-      utsendelseLand: formFieldValues.utsendelseLand.value,
+      utsendelseLand: [formFieldValues.utsendelseLand.value],
       utsendelsePeriode: formFieldValues.periode,
     };
 
@@ -131,13 +132,18 @@ test.describe("Oppsummering", () => {
       arbeidsstedType: ArbeidsstedType.PA_LAND,
       paLand: {
         navnPaVirksomhet: "Test Virksomhet AS",
-        fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
-        fastArbeidssted: {
-          vegadresse: "Storgata",
-          nummer: "1",
-          postkode: "0123",
-          bySted: "Stockholm",
-        },
+        arbeidssteder: [
+          {
+            land: LandKode.SE,
+            fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+            fastArbeidssted: {
+              vegadresse: "Storgata",
+              nummer: "1",
+              postkode: "0123",
+              bySted: "Stockholm",
+            },
+          },
+        ],
         erHjemmekontor: false,
       },
     };
@@ -147,7 +153,7 @@ test.describe("Oppsummering", () => {
     };
 
     const utsendingsperiodeOgLandData = {
-      utsendelseLand: formFieldValues.utsendelseLand.value,
+      utsendelseLand: [formFieldValues.utsendelseLand.value],
       utsendelsePeriode: formFieldValues.periode,
     };
 
@@ -262,13 +268,18 @@ test.describe("Oppsummering", () => {
         arbeidsstedType: ArbeidsstedType.PA_LAND,
         paLand: {
           navnPaVirksomhet: "Test Virksomhet AS",
-          fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
-          fastArbeidssted: {
-            vegadresse: "Storgata",
-            nummer: "1",
-            postkode: "0123",
-            bySted: "Stockholm",
-          },
+          arbeidssteder: [
+            {
+              land: LandKode.SE,
+              fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+              fastArbeidssted: {
+                vegadresse: "Storgata",
+                nummer: "1",
+                postkode: "0123",
+                bySted: "Stockholm",
+              },
+            },
+          ],
           erHjemmekontor: false,
         },
       } as ArbeidsstedIUtlandetDto,
@@ -292,7 +303,7 @@ test.describe("Oppsummering", () => {
     };
 
     const utsendingsperiodeOgLandData = {
-      utsendelseLand: formFieldValues.utsendelseLand.value,
+      utsendelseLand: [formFieldValues.utsendelseLand.value],
       utsendelsePeriode: formFieldValues.periode,
     };
 
@@ -360,13 +371,18 @@ test.describe("Oppsummering", () => {
 
     const paLandData: PaLandDto = {
       navnPaVirksomhet: "Ambassaden",
-      fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
-      fastArbeidssted: {
-        vegadresse: "Testveien",
-        nummer: "1",
-        postkode: "1234",
-        bySted: "Stockholm",
-      },
+      arbeidssteder: [
+        {
+          land: LandKode.SE,
+          fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+          fastArbeidssted: {
+            vegadresse: "Testveien",
+            nummer: "1",
+            postkode: "1234",
+            bySted: "Stockholm",
+          },
+        },
+      ],
     };
 
     const arbeidsstedIUtlandetData: ArbeidsstedIUtlandetDto = {

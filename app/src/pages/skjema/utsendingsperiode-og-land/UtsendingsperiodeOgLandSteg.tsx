@@ -15,7 +15,6 @@ import { useTranslation } from "react-i18next";
 
 import { PeriodeFormPart } from "~/components/date/PeriodeFormPart.tsx";
 import { periodeSchema } from "~/components/date/periodeSchema.ts";
-import { LandVelgerFormPart } from "~/components/LandVelgerFormPart.tsx";
 import { StegKey } from "~/constants/stegKeys.ts";
 import { useInvalidateSkjemaQuery } from "~/hooks/useInvalidateSkjemaQuery.ts";
 import { useSkjemaDefinisjon } from "~/hooks/useSkjemaDefinisjon.ts";
@@ -35,11 +34,14 @@ import type {
   UtsendtArbeidstakerSkjemaDto,
 } from "~/types/melosysSkjemaTypes.ts";
 import { formatDato, parseIsoDato } from "~/utils/datoformat.ts";
+import { erSammeLand, formaterLandListe } from "~/utils/landListe.ts";
 
 import { SkjemaStegLoader } from "../components/SkjemaStegLoader.tsx";
 import { getUtsendingsperiodeOgLand } from "../stegDataGetters.ts";
 import { useStegRekkefolge } from "../stegRekkefølge.ts";
-import { utsendingsperiodeOgLandSchema } from "./utsendingsperiodeOgLandStegSchema.ts";
+import { useUtsendtArbeidstakerFlyt } from "../utsendtArbeidstakerFlyt.ts";
+import { UtsendelseLandFormPart } from "./UtsendelseLandFormPart.tsx";
+import { lagUtsendingsperiodeOgLandSchema } from "./utsendingsperiodeOgLandStegSchema.ts";
 
 // Date range constants for assignment period selection
 const YEARS_FORWARD_FROM_CURRENT = 100;
@@ -55,6 +57,7 @@ function UtsendingsperiodeOgLandStegContent({
   const navigate = useNavigate();
   const invalidateSkjemaQuery = useInvalidateSkjemaQuery();
   const { getFelt } = useSkjemaDefinisjon();
+  const { flereLandTillatt } = useUtsendtArbeidstakerFlyt(skjema);
 
   const utsendelseLandFelt = getFelt(
     "utsendingsperiodeOgLand",
@@ -68,7 +71,8 @@ function UtsendingsperiodeOgLandStegContent({
   const motpartensVerdier = skjema.motpartensUtsendingsperiodeOgLand;
   const erUendretFraMotpart =
     !!motpartensVerdier &&
-    stegData?.utsendelseLand === motpartensVerdier.utsendelseLand &&
+    !!stegData &&
+    erSammeLand(stegData.utsendelseLand, motpartensVerdier.utsendelseLand) &&
     stegData.utsendelsePeriode?.fraDato ===
       motpartensVerdier.utsendelsePeriode.fraDato &&
     stegData.utsendelsePeriode?.tilDato ===
@@ -79,7 +83,9 @@ function UtsendingsperiodeOgLandStegContent({
   const visLesevisning = erUendretFraMotpart && !redigerer;
 
   const formMethods = useForm({
-    resolver: zodResolver(utsendingsperiodeOgLandSchema),
+    resolver: zodResolver(
+      lagUtsendingsperiodeOgLandSchema({ flereLandTillatt }),
+    ),
     ...(stegData && { defaultValues: stegData }),
   });
 
@@ -100,8 +106,8 @@ function UtsendingsperiodeOgLandStegContent({
 
   const isLandAvviker =
     !!motpartensVerdier &&
-    !!formLand &&
-    formLand !== motpartensVerdier.utsendelseLand;
+    !!formLand?.length &&
+    !erSammeLand(formLand, motpartensVerdier.utsendelseLand);
   const isPeriodeAvviker =
     !!motpartensVerdier &&
     !!formFraDato &&
@@ -162,7 +168,11 @@ function UtsendingsperiodeOgLandStegContent({
               <InfoCard.Message icon={<InformationSquareIcon aria-hidden />}>
                 {t("utsendingsperiodeOgLandSteg.preutfyltAvArbeidsgiver", {
                   arbeidsgiverNavn: skjema.metadata.arbeidsgiverNavn,
-                  land: t(`land.${motpartensVerdier.utsendelseLand}`),
+                  land: formaterLandListe(
+                    motpartensVerdier.utsendelseLand,
+                    t,
+                    i18n.language,
+                  ),
                   fraDato: formatDato(
                     motpartensVerdier.utsendelsePeriode.fraDato,
                     i18n.language,
@@ -183,7 +193,13 @@ function UtsendingsperiodeOgLandStegContent({
                   <Label as="span">{utsendelseLandFelt.label}</Label>
                 </dt>
                 <dd className="mb-4">
-                  <BodyShort>{t(`land.${stegData.utsendelseLand}`)}</BodyShort>
+                  <BodyShort>
+                    {formaterLandListe(
+                      stegData.utsendelseLand,
+                      t,
+                      i18n.language,
+                    )}
+                  </BodyShort>
                 </dd>
                 <dt>
                   <Label as="span">{utsendelsePeriodeFelt.label}</Label>
@@ -213,16 +229,20 @@ function UtsendingsperiodeOgLandStegContent({
             </div>
           ) : (
             <>
-              <LandVelgerFormPart
+              <UtsendelseLandFormPart
                 autoFocus={redigerer}
                 className="mt-4"
-                formFieldName="utsendelseLand"
+                flereLandTillatt={flereLandTillatt}
                 label={utsendelseLandFelt.label}
               />
               {isLandAvviker && (
                 <InlineMessage className="mt-2" size="small" status="info">
                   {t("utsendingsperiodeOgLandSteg.arbeidsgiverOppgaLand", {
-                    land: t(`land.${motpartensVerdier.utsendelseLand}`),
+                    land: formaterLandListe(
+                      motpartensVerdier.utsendelseLand,
+                      t,
+                      i18n.language,
+                    ),
                   })}
                 </InlineMessage>
               )}

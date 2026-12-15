@@ -23,6 +23,7 @@ import {
   testUserInfo,
 } from "../../fixtures/test-data";
 import { UtsendingsperiodeOgLandStegPage } from "../../pages/skjema/utsendingsperiode-og-land-steg.page";
+import { translations } from "../../utils/translations";
 
 test.describe("Utsendingsperiode og land", () => {
   test.beforeEach(async ({ page }) => {
@@ -78,7 +79,7 @@ test.describe("Utsendingsperiode og land", () => {
     await stegPage.assertLesevisningVisible("Sverige");
 
     await stegPage.lagreOgFortsettAndExpectPayload({
-      utsendelseLand: LandKode.SE,
+      utsendelseLand: [LandKode.SE],
       utsendelsePeriode: { fraDato: "2026-02-01", tilDato: "2026-08-31" },
     });
     await stegPage.assertNavigatedToNextStep();
@@ -161,7 +162,7 @@ test.describe("Utsendingsperiode og land", () => {
     );
 
     const expectedPayload: UtsendingsperiodeOgLandDto = {
-      utsendelseLand: formFieldValues.utsendelseLand.value,
+      utsendelseLand: [formFieldValues.utsendelseLand.value],
       utsendelsePeriode: formFieldValues.periode,
     };
 
@@ -170,6 +171,58 @@ test.describe("Utsendingsperiode og land", () => {
     );
 
     await utsendingsperiodeOgLandStegPage.assertNavigatedToNextStep();
+  });
+
+  test("statlig arbeidsgiver kan velge flere land", async ({ page }) => {
+    const statligSkjema = {
+      ...testArbeidsgiverSkjema,
+      metadata: {
+        ...testArbeidsgiverSkjema.metadata,
+        erStatligArbeidsgiver: true,
+      },
+    };
+    await setupApiMocksForArbeidsgiver(
+      page,
+      statligSkjema,
+      [testOrganization],
+      testUserInfo,
+    );
+    const stegPage = new UtsendingsperiodeOgLandStegPage(page, statligSkjema);
+
+    await stegPage.goto();
+    await stegPage.assertIsVisible();
+    await stegPage.assertKanVelgeFlereLand();
+    await stegPage.velgFlereLand([
+      translations.land.SE,
+      translations.land.DK,
+      translations.land.FI,
+    ]);
+    await stegPage.fillFraDato(formFieldValues.periodeFra);
+    await stegPage.fillTilDato(formFieldValues.periodeTil);
+
+    await stegPage.lagreOgFortsettAndExpectPayload({
+      utsendelseLand: [LandKode.SE, LandKode.DK, LandKode.FI],
+      utsendelsePeriode: formFieldValues.periode,
+    });
+  });
+
+  test("arbeidsgiver som ikke er statlig kan bare velge ett land", async ({
+    page,
+  }) => {
+    await setupApiMocksForArbeidsgiver(
+      page,
+      testArbeidsgiverSkjema,
+      [testOrganization],
+      testUserInfo,
+    );
+    const stegPage = new UtsendingsperiodeOgLandStegPage(
+      page,
+      testArbeidsgiverSkjema,
+    );
+
+    await stegPage.goto();
+    await stegPage.assertIsVisible();
+    await stegPage.assertKanIkkeVelgeFlereLand();
   });
 
   test("årsvelgeren for fra-dato glir med ±5 år og stopper fem år frem i tid", async ({

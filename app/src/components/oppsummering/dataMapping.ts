@@ -9,6 +9,7 @@ import type {
   LandKode,
   NorskeOgUtenlandskeVirksomheter,
   NorskeOgUtenlandskeVirksomheterMedAnsettelsesform,
+  PaLandArbeidsstedDto,
   PaLandDto,
   SeksjonDefinisjonDto,
   SkjemaDefinisjonDto,
@@ -27,6 +28,10 @@ interface ResolvedSeksjon {
   seksjon: SeksjonDefinisjonDto;
   data: Record<string, unknown>;
   stegKey?: string;
+  /**
+  Landet som `{land}` i ledeteksten til et felt skal erstattes med.
+  */
+  feltLand?: Record<string, LandKode>;
 }
 
 /**
@@ -38,25 +43,97 @@ export const VirksomhetTypeKey = {
   UTENLANDSK: "utenlandsk",
 } as const;
 
+/**
+Feltene i «på land» som gjentas for hvert arbeidssted.
+*/
+const ARBEIDSSTED_FELTER = new Set([
+  "fastEllerVekslendeArbeidssted",
+  "vegadresse",
+  "nummer",
+  "postkode",
+  "bySted",
+  "land",
+]);
+
+const feltForLand = (feltNavn: string, land: LandKode) => `${feltNavn}.${land}`;
+
+/**
+Arbeidsstedene vises i samme rekkefølge som landene i utsendingsperioden.
+*/
+function sorterArbeidssteder(
+  arbeidssteder: PaLandArbeidsstedDto[],
+  utsendelseLand: LandKode[] = [],
+): PaLandArbeidsstedDto[] {
+  const posisjon = (land: LandKode) => {
+    const index = utsendelseLand.indexOf(land);
+    return index === -1 ? utsendelseLand.length : index;
+  };
+  return arbeidssteder.toSorted((a, b) => posisjon(a.land) - posisjon(b.land));
+}
+
 function flattenPaLand(
   paLand?: PaLandDto,
-  utsendelseLand?: LandKode,
-): Record<string, unknown> | undefined {
-  if (!paLand) return undefined;
-  const erFastArbeidssted =
-    paLand.fastEllerVekslendeArbeidssted === FastEllerVekslendeArbeidssted.FAST;
-  return {
+  utsendelseLand?: LandKode[],
+): Pick<SeksjonMappingEntry, "data" | "feltPerLand"> {
+  if (!paLand) return { data: undefined };
+  const arbeidssteder = sorterArbeidssteder(
+    paLand.arbeidssteder,
+    utsendelseLand,
+  );
+  const data: Record<string, unknown> = {
     navnPaVirksomhet: paLand.navnPaVirksomhet,
-    fastEllerVekslendeArbeidssted: paLand.fastEllerVekslendeArbeidssted,
-    vegadresse: erFastArbeidssted
-      ? paLand.fastArbeidssted?.vegadresse
-      : undefined,
-    nummer: erFastArbeidssted ? paLand.fastArbeidssted?.nummer : undefined,
-    postkode: erFastArbeidssted ? paLand.fastArbeidssted?.postkode : undefined,
-    bySted: erFastArbeidssted ? paLand.fastArbeidssted?.bySted : undefined,
-    land: erFastArbeidssted ? utsendelseLand : undefined,
     erHjemmekontor: paLand.erHjemmekontor,
   };
+  for (const arbeidssted of arbeidssteder) {
+    const erFastArbeidssted =
+      arbeidssted.fastEllerVekslendeArbeidssted ===
+      FastEllerVekslendeArbeidssted.FAST;
+    const adresse = erFastArbeidssted ? arbeidssted.fastArbeidssted : undefined;
+    const verdier: Record<string, unknown> = {
+      fastEllerVekslendeArbeidssted: arbeidssted.fastEllerVekslendeArbeidssted,
+      vegadresse: adresse?.vegadresse,
+      nummer: adresse?.nummer,
+      postkode: adresse?.postkode,
+      bySted: adresse?.bySted,
+      land: erFastArbeidssted ? arbeidssted.land : undefined,
+    };
+    for (const [feltNavn, verdi] of Object.entries(verdier)) {
+      data[feltForLand(feltNavn, arbeidssted.land)] = verdi;
+    }
+  }
+  return {
+    data,
+    feltPerLand: arbeidssteder.map((arbeidssted) => arbeidssted.land),
+  };
+}
+
+/**
+ * Gjentar arbeidsstedfeltene én gang per land, der det første arbeidsstedfeltet står i definisjonen.
+ */
+function medArbeidsstedPerLand(
+  seksjon: SeksjonDefinisjonDto,
+  landListe: LandKode[],
+): Pick<ResolvedSeksjon, "seksjon" | "feltLand"> {
+  const felter: SeksjonDefinisjonDto["felter"] = {};
+  const feltLand: Record<string, LandKode> = {};
+  const arbeidsstedFelter = Object.entries(seksjon.felter).filter(
+    ([feltNavn]) => ARBEIDSSTED_FELTER.has(feltNavn),
+  );
+  for (const [feltNavn, felt] of Object.entries(seksjon.felter)) {
+    if (!ARBEIDSSTED_FELTER.has(feltNavn)) {
+      felter[feltNavn] = felt;
+      continue;
+    }
+    if (feltNavn !== arbeidsstedFelter[0]?.[0]) continue;
+    for (const land of landListe) {
+      for (const [arbeidsstedFeltNavn, arbeidsstedFelt] of arbeidsstedFelter) {
+        const nøkkel = feltForLand(arbeidsstedFeltNavn, land);
+        felter[nøkkel] = arbeidsstedFelt;
+        feltLand[nøkkel] = land;
+      }
+    }
+  }
+  return { seksjon: { ...seksjon, felter }, feltLand };
 }
 
 /**
@@ -103,6 +180,10 @@ interface SeksjonMappingEntry {
   seksjonNavn: string;
   stegKey: string;
   data: Record<string, unknown> | undefined;
+  /**
+  Landene arbeidsstedfeltene i seksjonen gjentas for.
+  */
+  feltPerLand?: LandKode[];
 }
 
 interface ResolveSeksjonerOptions {
@@ -149,7 +230,7 @@ function mapArbeidstakerSeksjoner(
     {
       seksjonNavn: "arbeidsstedPaLandArbeidstaker",
       stegKey: StegKey.ARBEIDSSTED_I_UTLANDET,
-      data: flattenPaLand(
+      ...flattenPaLand(
         dto.arbeidsstedIUtlandet?.paLand,
         dto.utsendingsperiodeOgLand?.utsendelseLand,
       ),
@@ -188,7 +269,7 @@ function mapArbeidstakerSeksjoner(
 function mapArbeidsgiverSeksjoner(
   dto: UtsendtArbeidstakerArbeidsgiversSkjemaDataDto,
   definisjon: SkjemaDefinisjonDto,
-  utsendelseLand: LandKode | undefined = dto.utsendingsperiodeOgLand
+  utsendelseLand: LandKode[] | undefined = dto.utsendingsperiodeOgLand
     ?.utsendelseLand,
 ): SeksjonMappingEntry[] {
   return [
@@ -216,7 +297,7 @@ function mapArbeidsgiverSeksjoner(
     {
       seksjonNavn: "arbeidsstedPaLand",
       stegKey: StegKey.ARBEIDSSTED_I_UTLANDET,
-      data: flattenPaLand(dto.arbeidsstedIUtlandet?.paLand, utsendelseLand),
+      ...flattenPaLand(dto.arbeidsstedIUtlandet?.paLand, utsendelseLand),
     },
     {
       seksjonNavn: "arbeidsstedOffshore",
@@ -309,14 +390,22 @@ export function resolveSeksjoner(
   options: ResolveSeksjonerOptions = {},
 ): ResolvedSeksjon[] {
   return getSeksjonMappinger(dto, definisjon).flatMap(
-    ({ seksjonNavn, stegKey, data }) => {
+    ({ seksjonNavn, stegKey, data, feltPerLand }) => {
       if (
         seksjonNavn === "utsendingsperiodeOgLand" &&
         options.skjulUtsendingsperiodeOgLand
       )
         return [];
       const seksjon = definisjon.seksjoner[seksjonNavn];
-      return seksjon && data ? { seksjonNavn, seksjon, data, stegKey } : [];
+      if (!seksjon || !data) return [];
+      return feltPerLand
+        ? {
+            seksjonNavn,
+            ...medArbeidsstedPerLand(seksjon, feltPerLand),
+            data,
+            stegKey,
+          }
+        : { seksjonNavn, seksjon, data, stegKey };
     },
   );
 }

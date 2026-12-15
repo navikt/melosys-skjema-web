@@ -168,6 +168,8 @@ export const nn = {
     arbeidsstedIUtlandetSteg: {
       tittel: "Arbeidsstad i utlandet",
       velgArbeidssted: "Vel arbeidsstad",
+      duMaVelgeLandForst:
+        "Du må velje land i steget «Utsendingsperiode og land» først",
       duMaVelgeArbeidsstedType: "Du må velje kor arbeidet skal utførast",
       duMaVelgeFastEllerVekslende:
         "Du må velje om arbeidstakaren har fast arbeidsstad eller om det vekslar ofte",
@@ -256,6 +258,7 @@ export const nn = {
       preutfyltAvArbeidsgiver:
         "Arbeidsgivaren din, {{arbeidsgiverNavn}}, har stadfesta at du skal arbeide i {{land}} i perioden {{fraDato}}–{{tilDato}}. Du må kontrollere at opplysningane stemmer, og gjere endringar dersom noko er feil.",
       endreLandEllerPeriode: "Endre land eller periode",
+      duKanVelgeFlereLand: "Du kan velje fleire land.",
       arbeidsgiverOppgaLand: "Arbeidsgivaren din oppgav {{land}}",
       arbeidsgiverOppgaPeriode:
         "Arbeidsgivaren din oppgav perioden {{fraDato}}–{{tilDato}}",

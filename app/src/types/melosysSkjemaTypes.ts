@@ -406,10 +406,15 @@ export interface OmBordPaFlyDto {
   vanligHjemmebaseNavn?: string;
 }
 
-export interface PaLandDto {
-  navnPaVirksomhet: string;
+export interface PaLandArbeidsstedDto {
+  land: LandKode;
   fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted;
   fastArbeidssted?: PaLandFastArbeidsstedDto;
+}
+
+export interface PaLandDto {
+  navnPaVirksomhet: string;
+  arbeidssteder: PaLandArbeidsstedDto[];
   erHjemmekontor?: boolean;
 }
 
@@ -544,7 +549,7 @@ export interface UtenlandsoppdragetDto {
 }
 
 export interface UtsendingsperiodeOgLandDto {
-  utsendelseLand: LandKode;
+  utsendelseLand: LandKode[];
   utsendelsePeriode: PeriodeDto;
 }
 
@@ -972,7 +977,7 @@ export interface VentendeMotpartSoknadDto {
   arbeidsgiverNavn: string;
   arbeidsgiverOrgnr: string;
   utsendingsperiode?: PeriodeDto;
-  utsendelseLand?: LandKode;
+  utsendelseLand?: LandKode[];
   /** @format date-time */
   innsendtDato: string;
 }
@@ -1117,6 +1122,7 @@ export interface PaLandTranslation {
   maaOppgiFastArbeidssted: string;
   fastArbeidsstedSkalIkkeOppgis: string;
   hjemmekontorSkalIkkeOppgis: string;
+  maaOppgiEttArbeidsstedPerLand: string;
 }
 
 export interface PaSkipTranslation {
@@ -1165,6 +1171,9 @@ export interface UtenlandsoppdragetTranslation {
 
 export interface UtsendingsperiodeOgLandTranslation {
   norgeErIkkeGyldigSomUtsendelsesland: string;
+  maaVelgeMinstEttLand: string;
+  sammeLandErValgtFlereGanger: string;
+  bareEttLandKanVelges: string;
 }
 
 export interface OrganisasjonMedJuridiskEnhetDto {

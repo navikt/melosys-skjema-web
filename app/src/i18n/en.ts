@@ -171,6 +171,8 @@ export const en = {
     arbeidsstedIUtlandetSteg: {
       tittel: "Place of work abroad",
       velgArbeidssted: "Select workplace",
+      duMaVelgeLandForst:
+        "You must select a country in the step ‘Posting period and country’ first",
       duMaVelgeArbeidsstedType:
         "You must select where the work will be performed",
       duMaVelgeFastEllerVekslende:
@@ -262,6 +264,7 @@ export const en = {
       preutfyltAvArbeidsgiver:
         "Your employer, {{arbeidsgiverNavn}}, has confirmed that you will be working in {{land}} during the period {{fraDato}}–{{tilDato}}. You must check that the information is correct, and make changes if anything is wrong.",
       endreLandEllerPeriode: "Edit country or period",
+      duKanVelgeFlereLand: "You can select more than one country.",
       arbeidsgiverOppgaLand: "Your employer stated {{land}}",
       arbeidsgiverOppgaPeriode:
         "Your employer stated the period {{fraDato}}–{{tilDato}}",
