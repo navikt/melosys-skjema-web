@@ -18,8 +18,8 @@ import {
   StegRekkefolgeItem,
 } from "~/pages/skjema/components/Fremgangsindikator";
 import { SkjemaHeader } from "~/pages/skjema/components/SkjemaHeader.tsx";
-import { useStegRekkefolge } from "~/pages/skjema/stegRekkefølge.ts";
-import { useUtsendtArbeidstakerFlyt } from "~/pages/skjema/utsendtArbeidstakerFlyt.ts";
+import { getStegRekkefolge } from "~/pages/skjema/stegRekkefølge.ts";
+import { getUtsendtArbeidstakerFlyt } from "~/pages/skjema/utsendtArbeidstakerFlyt.ts";
 import type { UtsendtArbeidstakerSkjemaDto } from "~/types/melosysSkjemaTypes.ts";
 import { toRepresentasjonskontekst } from "~/types/representasjon.ts";
 import { formatDatotid } from "~/utils/datoformat.ts";
@@ -47,8 +47,8 @@ export function SkjemaSteg({
 }: SkjemaStegProperties) {
   const { i18n, t } = useTranslation();
   const { skjema } = config;
-  const stegRekkefolge = useStegRekkefolge(skjema);
-  const { flytenErUkjent } = useUtsendtArbeidstakerFlyt(skjema);
+  const stegRekkefolge = getStegRekkefolge(skjema);
+  const { flytenErUkjent } = getUtsendtArbeidstakerFlyt(skjema);
   const representasjonskontekst = toRepresentasjonskontekst(skjema.metadata);
 
   const stepNumber = getStepNumber(config.stepKey, stegRekkefolge);

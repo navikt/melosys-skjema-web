@@ -25,7 +25,7 @@ import { useTranslateError } from "~/utils/translation.ts";
 
 import { SkjemaStegLoader } from "../components/SkjemaStegLoader.tsx";
 import { getTilleggsopplysninger } from "../stegDataGetters.ts";
-import { useStegRekkefolge } from "../stegRekkefølge.ts";
+import { getStegRekkefolge } from "../stegRekkefølge.ts";
 import {
   type TilleggsopplysningerFormData,
   tilleggsopplysningerSchema,
@@ -44,7 +44,7 @@ function TilleggsopplysningerStegContent({
 }: {
   skjema: UtsendtArbeidstakerSkjemaDto;
 }) {
-  const stegRekkefolge = useStegRekkefolge(skjema);
+  const stegRekkefolge = getStegRekkefolge(skjema);
   const stegData = getTilleggsopplysninger(skjema);
   const navigate = useNavigate();
   const translateError = useTranslateError();
