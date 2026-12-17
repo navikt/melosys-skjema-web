@@ -517,17 +517,16 @@ const SKJEMA_DEFINISJON_A1_NB = {
         },
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
-          label:
-            "Har arbeidstakeren fast arbeidssted i {land}, eller veksler det ofte?",
+          label: "Har arbeidstakeren fast arbeidssted i {land}?",
           pakrevd: true,
           alternativer: [
             {
               verdi: "FAST",
-              label: "Fast arbeidssted",
+              label: "Ja",
             },
             {
               verdi: "VEKSLENDE",
-              label: "Veksler ofte",
+              label: "Nei",
             },
           ],
         },
@@ -575,16 +574,16 @@ const SKJEMA_DEFINISJON_A1_NB = {
         },
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
-          label: "Har du fast arbeidssted i {land}, eller veksler det ofte?",
+          label: "Har du fast arbeidssted i {land}?",
           pakrevd: true,
           alternativer: [
             {
               verdi: "FAST",
-              label: "Fast arbeidssted",
+              label: "Ja",
             },
             {
               verdi: "VEKSLENDE",
-              label: "Veksler ofte",
+              label: "Nei",
             },
           ],
         },
@@ -1367,17 +1366,16 @@ const SKJEMA_DEFINISJON_A1_NN = {
         },
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
-          label:
-            "Har arbeidstakaren fast arbeidsstad i {land}, eller vekslar det ofte?",
+          label: "Har arbeidstakaren fast arbeidsstad i {land}?",
           pakrevd: true,
           alternativer: [
             {
               verdi: "FAST",
-              label: "Fast arbeidsstad",
+              label: "Ja",
             },
             {
               verdi: "VEKSLENDE",
-              label: "Vekslar ofte",
+              label: "Nei",
             },
           ],
         },
@@ -1425,16 +1423,16 @@ const SKJEMA_DEFINISJON_A1_NN = {
         },
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
-          label: "Har du fast arbeidsstad i {land}, eller vekslar det ofte?",
+          label: "Har du fast arbeidsstad i {land}?",
           pakrevd: true,
           alternativer: [
             {
               verdi: "FAST",
-              label: "Fast arbeidsstad",
+              label: "Ja",
             },
             {
               verdi: "VEKSLENDE",
-              label: "Vekslar ofte",
+              label: "Nei",
             },
           ],
         },
@@ -2219,17 +2217,16 @@ const SKJEMA_DEFINISJON_A1_EN = {
         },
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
-          label:
-            "Does the employee have a fixed place of work in {land}, or does it vary frequently?",
+          label: "Does the employee have a fixed place of work in {land}?",
           pakrevd: true,
           alternativer: [
             {
               verdi: "FAST",
-              label: "Fixed place of work",
+              label: "Yes",
             },
             {
               verdi: "VEKSLENDE",
-              label: "Varies frequently",
+              label: "No",
             },
           ],
         },
@@ -2277,17 +2274,16 @@ const SKJEMA_DEFINISJON_A1_EN = {
         },
         fastEllerVekslendeArbeidssted: {
           type: "SELECT",
-          label:
-            "Do you have a fixed place of work in {land}, or does it vary frequently?",
+          label: "Do you have a fixed place of work in {land}?",
           pakrevd: true,
           alternativer: [
             {
               verdi: "FAST",
-              label: "Fixed place of work",
+              label: "Yes",
             },
             {
               verdi: "VEKSLENDE",
-              label: "Varies frequently",
+              label: "No",
             },
           ],
         },

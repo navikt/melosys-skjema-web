@@ -176,7 +176,7 @@ export const en = {
       duMaVelgeArbeidsstedType:
         "You must select where the work will be performed",
       duMaVelgeFastEllerVekslende:
-        "You must select whether the employee has a fixed place of work or if it varies frequently",
+        "You must answer whether the employee has a fixed place of work",
       duMaSvarePaOmDetErHjemmekontor:
         "You must answer whether the employee is posted to work  remotely from home",
       vegadresseErPakrevd: "Street address is required",

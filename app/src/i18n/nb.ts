@@ -169,7 +169,7 @@ export const nb = {
         "Du må velge land i steget «Utenlandsperiode og land» først",
       duMaVelgeArbeidsstedType: "Du må velge hvor arbeidet skal utføres",
       duMaVelgeFastEllerVekslende:
-        "Du må velge om arbeidstakeren har fast arbeidssted eller om det veksler ofte",
+        "Du må svare på om arbeidstakeren har fast arbeidssted",
       duMaSvarePaOmDetErHjemmekontor:
         "Du må svare på om arbeidstakeren er utsendt for å jobbe på hjemmekontor",
       vegadresseErPakrevd: "Gate/vei er påkrevd",
