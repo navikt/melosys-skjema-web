@@ -158,7 +158,7 @@ test.describe("Feilhåndtering", () => {
           },
           tilleggsopplysninger: { harFlereOpplysningerTilSoknaden: false },
           utsendingsperiodeOgLand: {
-            utsendelseLand: "SE",
+            utsendelseLand: ["SE"],
             utsendelsePeriode: {
               fraDato: "2026-01-01",
               tilDato: "2026-12-31",

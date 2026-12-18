@@ -92,7 +92,7 @@ function OppsummeringStegContent({
       }
     >
       <ArbeidstakerOgArbeidsgiverOppsummering skjema={skjema} />
-      {seksjoner.map(({ seksjonNavn, seksjon, data, stegKey }) => {
+      {seksjoner.map(({ seksjonNavn, seksjon, data, stegKey, feltLand }) => {
         const steg = stegRekkefolge.find((s) => s.key === stegKey);
         const editHref = steg ? byggSkjemaStegHref(steg.route, skjema.id) : "";
         return (
@@ -107,6 +107,7 @@ function OppsummeringStegContent({
             <SeksjonOppsummering
               data={data}
               editHref={editHref}
+              feltLand={feltLand}
               seksjon={seksjon}
               icon={steg?.icon}
             />

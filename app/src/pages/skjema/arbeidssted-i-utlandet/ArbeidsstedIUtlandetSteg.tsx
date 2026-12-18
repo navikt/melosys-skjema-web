@@ -21,6 +21,8 @@ import {
 import {
   type ArbeidsstedIUtlandetDto,
   ArbeidsstedType,
+  type LandKode,
+  type PaLandDto,
   Skjemadel,
   type UtsendtArbeidstakerSkjemaDto,
 } from "~/types/melosysSkjemaTypes.ts";
@@ -43,6 +45,25 @@ import { PaLandForm } from "./PaLandForm.tsx";
 import { PaSkipForm } from "./PaSkipForm.tsx";
 
 type ArbeidsstedIUtlandetFormData = z.infer<typeof arbeidsstedIUtlandetSchema>;
+
+/**
+Lager ett arbeidssted per utsendelsesland, i landenes rekkefølge, og beholder svarene for land som fortsatt er valgt.
+*/
+function medArbeidsstedPerLand(
+  paLand: PaLandDto | undefined,
+  utsendelseLand: LandKode[] | undefined,
+) {
+  const lagredeArbeidssteder = paLand?.arbeidssteder ?? [];
+  return {
+    ...paLand,
+    arbeidssteder: utsendelseLand
+      ? utsendelseLand.map(
+          (land) =>
+            lagredeArbeidssteder.find((sted) => sted.land === land) ?? { land },
+        )
+      : lagredeArbeidssteder,
+  };
+}
 
 function ArbeidsstedIUtlandetStegContent({
   skjema,
@@ -69,15 +90,14 @@ function ArbeidsstedIUtlandetStegContent({
         statsansattFlyt: arbeidsstedForStatsansatt,
       }),
     ),
-    // Typevalget er skjult i denne flyten, så arbeidsstedstypen settes til på land.
-    ...(arbeidsstedForStatsansatt
-      ? {
-          defaultValues: {
-            arbeidsstedType: ArbeidsstedType.PA_LAND,
-            paLand: stegData?.paLand,
-          },
-        }
-      : stegData && { defaultValues: stegData }),
+    defaultValues: {
+      ...stegData,
+      // Typevalget er skjult i denne flyten, så arbeidsstedstypen settes til på land.
+      ...(arbeidsstedForStatsansatt && {
+        arbeidsstedType: ArbeidsstedType.PA_LAND,
+      }),
+      paLand: medArbeidsstedPerLand(stegData?.paLand, utsendelseLand),
+    },
   });
 
   const {
@@ -149,7 +169,6 @@ function ArbeidsstedIUtlandetStegContent({
             <PaLandForm
               erArbeidstaker={erArbeidstaker}
               statsansattFlyt={arbeidsstedForStatsansatt}
-              utsendelseLand={utsendelseLand}
             />
           )}
 

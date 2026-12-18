@@ -16,7 +16,8 @@ import type {
   UtsendtArbeidstakerSkjemaDto,
   VedleggValgDto,
 } from "~/types/melosysSkjemaTypes.ts";
-import { Skjemadel } from "~/types/melosysSkjemaTypes.ts";
+import { ArbeidsstedType, Skjemadel } from "~/types/melosysSkjemaTypes.ts";
+import { erSammeLand } from "~/utils/landListe.ts";
 
 export interface ManglendeSteg {
   title: string;
@@ -162,6 +163,26 @@ export function getVedleggValg(
   return skjema.data.vedlegg;
 }
 
+/**
+Arbeidssted på land må oppgis for akkurat de landene som er valgt i utsendingsperioden.
+Endres landene etter at arbeidsstedet er lagret, må steget fylles ut på nytt.
+*/
+function harArbeidsstedForUtsendelsesland(
+  skjema: UtsendtArbeidstakerSkjemaDto,
+): boolean {
+  const arbeidssted = getArbeidsstedIUtlandet(skjema);
+  if (!arbeidssted) return false;
+  if (arbeidssted.arbeidsstedType !== ArbeidsstedType.PA_LAND) return true;
+  const utsendelseLand = getUtsendingsperiodeOgLand(skjema)?.utsendelseLand;
+  return (
+    !utsendelseLand ||
+    erSammeLand(
+      arbeidssted.paLand?.arbeidssteder.map(({ land }) => land),
+      utsendelseLand,
+    )
+  );
+}
+
 function harUtfyltSteg(
   skjema: UtsendtArbeidstakerSkjemaDto,
   stegKey: StegKey,
@@ -177,7 +198,7 @@ function harUtfyltSteg(
       return Boolean(getUtenlandsoppdraget(skjema));
     }
     case StegKey.ARBEIDSSTED_I_UTLANDET: {
-      return Boolean(getArbeidsstedIUtlandet(skjema));
+      return harArbeidsstedForUtsendelsesland(skjema);
     }
     case StegKey.ARBEIDSTAKERENS_LONN: {
       return Boolean(getArbeidstakerensLonn(skjema));

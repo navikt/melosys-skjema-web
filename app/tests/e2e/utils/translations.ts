@@ -7,6 +7,7 @@ import {
 import { en } from "~/i18n/en";
 import { nb } from "~/i18n/nb";
 import { nn } from "~/i18n/nn";
+import type { LandKode } from "~/types/melosysSkjemaTypes";
 
 export type E2eSprak = "nb" | "nn" | "en";
 
@@ -32,3 +33,17 @@ const akselBundles = { nb: akselNb, nn: akselNn, en: akselEn } as const;
 Aksel-komponentenes egne tekster (FileUpload, Search, DatePicker …) for aktivt testspråk.
 */
 export const akselTranslations = akselBundles[E2E_SPRAK];
+
+/**
+Landene som lesbar liste på aktivt testspråk, slik appen viser dem.
+*/
+export const landListe = (land: readonly LandKode[]) =>
+  new Intl.ListFormat(E2E_SPRAK, { type: "conjunction" }).format(
+    land.map((kode) => translations.land[kode]),
+  );
+
+/**
+Ledetekst fra skjemadefinisjonen med landnavnet satt inn for `{land}`.
+*/
+export const medLand = (ledetekst: string, land: LandKode) =>
+  ledetekst.replaceAll("{land}", () => translations.land[land]);

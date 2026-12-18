@@ -72,6 +72,21 @@ export const testArbeidsgiverSkjema: UtsendtArbeidstakerSkjemaDto = {
   },
 };
 
+/**
+Arbeidsgivers del der utsendelseslandet er valgt, slik at arbeidssted på land har ett land å spørre om
+*/
+export const testArbeidsgiverSkjemaMedUtsendelseLand: UtsendtArbeidstakerSkjemaDto =
+  {
+    ...testArbeidsgiverSkjema,
+    data: {
+      type: "UTSENDT_ARBEIDSTAKER_ARBEIDSGIVERS_DEL",
+      utsendingsperiodeOgLand: {
+        utsendelseLand: [LandKode.SE],
+        utsendelsePeriode: { fraDato: "2026-01-01", tilDato: "2026-12-31" },
+      },
+    },
+  };
+
 export const testArbeidstakerSkjema: UtsendtArbeidstakerSkjemaDto = {
   utkastReinitialisert: false,
   skjemaDefinisjonVersjon: "2",
@@ -101,12 +116,12 @@ export const testArbeidstakerSkjemaFraMotpartCta: UtsendtArbeidstakerSkjemaDto =
     data: {
       type: "UTSENDT_ARBEIDSTAKER_ARBEIDSTAKERS_DEL",
       utsendingsperiodeOgLand: {
-        utsendelseLand: LandKode.SE,
+        utsendelseLand: [LandKode.SE],
         utsendelsePeriode: { fraDato: "2026-02-01", tilDato: "2026-08-31" },
       },
     },
     motpartensUtsendingsperiodeOgLand: {
-      utsendelseLand: LandKode.SE,
+      utsendelseLand: [LandKode.SE],
       utsendelsePeriode: { fraDato: "2026-02-01", tilDato: "2026-08-31" },
     },
   };
@@ -117,7 +132,7 @@ export const testArbeidstakerSkjemaMedAvvikFraMotpart: UtsendtArbeidstakerSkjema
     data: {
       type: "UTSENDT_ARBEIDSTAKER_ARBEIDSTAKERS_DEL",
       utsendingsperiodeOgLand: {
-        utsendelseLand: LandKode.DE,
+        utsendelseLand: [LandKode.DE],
         utsendelsePeriode: { fraDato: "2026-03-01", tilDato: "2026-09-30" },
       },
     },
@@ -456,16 +471,16 @@ export const testVentendeMotpartSoknader: VentendeMotpartSoknaderResponse = {
       arbeidsgiverNavn: "Test Bedrift AS",
       arbeidsgiverOrgnr: korrektFormatertOrgnr,
       utsendingsperiode: { fraDato: "2026-02-01", tilDato: "2026-08-31" },
-      utsendelseLand: LandKode.SE,
+      utsendelseLand: [LandKode.SE],
       innsendtDato: "2026-01-15T09:00:00Z",
     },
   ],
 };
 
 export const testStatligArbeidsgiverSkjema: UtsendtArbeidstakerSkjemaDto = {
-  ...testArbeidsgiverSkjema,
+  ...testArbeidsgiverSkjemaMedUtsendelseLand,
   metadata: {
-    ...testArbeidsgiverSkjema.metadata,
+    ...testArbeidsgiverSkjemaMedUtsendelseLand.metadata,
     erStatligArbeidsgiver: true,
   },
 };
@@ -494,7 +509,7 @@ export const testStatsansattSkjema: UtsendtArbeidstakerSkjemaDto = {
   data: {
     type: "UTSENDT_ARBEIDSTAKER_ARBEIDSTAKERS_DEL",
     utsendingsperiodeOgLand: {
-      utsendelseLand: LandKode.SE,
+      utsendelseLand: [LandKode.SE],
       utsendelsePeriode: { fraDato: "2026-02-01", tilDato: "2026-08-31" },
     },
   },

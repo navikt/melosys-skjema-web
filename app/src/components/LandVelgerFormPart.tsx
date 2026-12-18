@@ -53,6 +53,19 @@ const landKoder: LandKode[] = [
 
 const landKoderMedNorge: LandKode[] = [...landKoder, LandKode.NO];
 
+export function useLandOptions(inkluderNorge?: boolean) {
+  const { t, i18n } = useTranslation();
+  const koder = inkluderNorge ? landKoderMedNorge : landKoder;
+
+  return useMemo(() => {
+    // Sortér etter UI-språket, ikke nettleserens locale
+    const collator = new Intl.Collator(i18n.language);
+    return koder
+      .map((kode) => ({ value: kode, label: t(`land.${kode}`) }))
+      .toSorted((a, b) => collator.compare(a.label, b.label));
+  }, [koder, t, i18n.language]);
+}
+
 export function LandVelgerFormPart({
   formFieldName,
   label,
@@ -61,21 +74,13 @@ export function LandVelgerFormPart({
   ...selectProperties
 }: LandVelgerFormPartProperties) {
   const { register, getFieldState, formState } = useFormContext();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const translateError = useTranslateError();
 
   const fieldState = getFieldState(formFieldName, formState);
   const error = translateError(fieldState.error?.message as string);
 
-  const koder = inkluderNorge ? landKoderMedNorge : landKoder;
-
-  const options = useMemo(() => {
-    // Sortér etter UI-språket, ikke nettleserens locale
-    const collator = new Intl.Collator(i18n.language);
-    return koder
-      .map((kode) => ({ value: kode, label: t(`land.${kode}`) }))
-      .toSorted((a, b) => collator.compare(a.label, b.label));
-  }, [koder, t, i18n.language]);
+  const options = useLandOptions(inkluderNorge);
 
   return (
     <Select

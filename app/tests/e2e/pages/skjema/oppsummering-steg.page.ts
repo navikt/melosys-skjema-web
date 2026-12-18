@@ -17,7 +17,12 @@ import type {
 } from "~/types/melosysSkjemaTypes";
 import { formatDato } from "~/utils/datoformat";
 
-import { E2E_SPRAK, translations } from "../../utils/translations";
+import {
+  E2E_SPRAK,
+  landListe,
+  medLand,
+  translations,
+} from "../../utils/translations";
 
 // Hent felter fra statiske definisjoner
 const virksomhetINorge =
@@ -73,6 +78,34 @@ export class OppsummeringStegPage {
         await expect(this.page.getByText(virksomhet.land)).toBeVisible();
       }
     }
+  }
+
+  /**
+  Hvert utsendelsesland har sitt eget spørsmål om fast eller vekslende arbeidssted,
+  og adressene til de faste arbeidsstedene vises i samme rekkefølge som landene.
+  */
+  private async assertArbeidssteder(
+    paLand: PaLandDto,
+    felter: typeof paLandFelter | typeof paLandArbeidstakerFelter,
+  ) {
+    for (const arbeidssted of paLand.arbeidssteder) {
+      const svar = felter.fastEllerVekslendeArbeidssted.alternativer.find(
+        ({ verdi }) => verdi === arbeidssted.fastEllerVekslendeArbeidssted,
+      );
+      await expect(
+        this.page.locator(
+          `dt:has-text("${medLand(felter.fastEllerVekslendeArbeidssted.label, arbeidssted.land)}") + dd`,
+        ),
+      ).toHaveText(svar?.label ?? "");
+    }
+
+    const vegadresser = paLand.arbeidssteder.flatMap(({ fastArbeidssted }) =>
+      fastArbeidssted ? [fastArbeidssted.vegadresse] : [],
+    );
+    const vegadresseVerdier = this.page.locator(
+      `dt:has-text("${felter.vegadresse.label}") + dd`,
+    );
+    await expect(vegadresseVerdier).toHaveText(vegadresser);
   }
 
   async goto(basePath = "") {
@@ -261,21 +294,7 @@ export class OppsummeringStegPage {
       return;
     }
 
-    if (data.paLand.fastEllerVekslendeArbeidssted) {
-      await expect(
-        this.page.locator(
-          `dt:has-text("${paLandFelter.fastEllerVekslendeArbeidssted.label}") + dd`,
-        ),
-      ).toBeVisible();
-    }
-
-    if (data.paLand.fastArbeidssted && data.paLand.fastArbeidssted.vegadresse) {
-      await expect(
-        this.page.locator(
-          `dt:has-text("${paLandFelter.vegadresse.label}") + dd`,
-        ),
-      ).toHaveText(data.paLand.fastArbeidssted.vegadresse);
-    }
+    await this.assertArbeidssteder(data.paLand, paLandFelter);
 
     if (data.paLand.erHjemmekontor !== undefined) {
       await expect(
@@ -315,7 +334,7 @@ export class OppsummeringStegPage {
       this.page.locator(
         `dt:has-text("${utsendingsperiodeOgLand.felter.utsendelseLand.label}") + dd`,
       ),
-    ).toHaveText(translations.land[data.utsendelseLand]);
+    ).toHaveText(landListe(data.utsendelseLand));
 
     await expect(
       this.page.locator(
@@ -337,13 +356,7 @@ export class OppsummeringStegPage {
       ),
     ).toHaveText(paLand.navnPaVirksomhet);
 
-    if (paLand.fastArbeidssted) {
-      await expect(
-        this.page.locator(
-          `dt:has-text("${paLandArbeidstakerFelter.vegadresse.label}") + dd`,
-        ),
-      ).toHaveText(paLand.fastArbeidssted.vegadresse);
-    }
+    await this.assertArbeidssteder(paLand, paLandArbeidstakerFelter);
   }
 
   async assertArbeidssituasjonData(data: ArbeidssituasjonDto) {

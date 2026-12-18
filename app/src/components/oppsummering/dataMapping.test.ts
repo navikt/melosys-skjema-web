@@ -22,7 +22,7 @@ import {
 import { resolveSeksjoner, VirksomhetTypeKey } from "./dataMapping.ts";
 
 const utsendingsperiodeOgLand = {
-  utsendelseLand: LandKode.SE,
+  utsendelseLand: [LandKode.SE],
   utsendelsePeriode: { fraDato: "2026-01-01", tilDato: "2026-12-31" },
 };
 
@@ -58,13 +58,18 @@ const arbeidsgiversDelDto: UtsendtArbeidstakerArbeidsgiversSkjemaDataDto = {
     arbeidsstedType: ArbeidsstedType.PA_LAND,
     paLand: {
       navnPaVirksomhet: "Test AS",
-      fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
-      fastArbeidssted: {
-        vegadresse: "Testveien",
-        nummer: "1",
-        postkode: "1234",
-        bySted: "Stockholm",
-      },
+      arbeidssteder: [
+        {
+          land: LandKode.SE,
+          fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+          fastArbeidssted: {
+            vegadresse: "Testveien",
+            nummer: "1",
+            postkode: "1234",
+            bySted: "Stockholm",
+          },
+        },
+      ],
       erHjemmekontor: false,
     },
   },
@@ -131,7 +136,7 @@ describe.each(["nb", "nn", "en"] as const)("resolveSeksjoner (%s)", (sprak) => {
       (s) => s.seksjonNavn === "arbeidsstedPaLand",
     );
 
-    expect(arbeidsstedPaLand?.data.land).toBe(LandKode.SE);
+    expect(arbeidsstedPaLand?.data["land.SE"]).toBe(LandKode.SE);
   });
 
   it("legger ikke land på vekslende arbeidssted i oppsummeringen", () => {
@@ -141,14 +146,19 @@ describe.each(["nb", "nn", "en"] as const)("resolveSeksjoner (%s)", (sprak) => {
         arbeidsstedType: ArbeidsstedType.PA_LAND,
         paLand: {
           navnPaVirksomhet: "Test AS",
-          fastEllerVekslendeArbeidssted:
-            FastEllerVekslendeArbeidssted.VEKSLENDE,
-          fastArbeidssted: {
-            vegadresse: "Testveien",
-            nummer: "1",
-            postkode: "1234",
-            bySted: "Stockholm",
-          },
+          arbeidssteder: [
+            {
+              land: LandKode.SE,
+              fastEllerVekslendeArbeidssted:
+                FastEllerVekslendeArbeidssted.VEKSLENDE,
+              fastArbeidssted: {
+                vegadresse: "Testveien",
+                nummer: "1",
+                postkode: "1234",
+                bySted: "Stockholm",
+              },
+            },
+          ],
           erHjemmekontor: false,
         },
       },
@@ -159,11 +169,74 @@ describe.each(["nb", "nn", "en"] as const)("resolveSeksjoner (%s)", (sprak) => {
       (s) => s.seksjonNavn === "arbeidsstedPaLand",
     );
 
-    expect(arbeidsstedPaLand?.data.land).toBeUndefined();
-    expect(arbeidsstedPaLand?.data.vegadresse).toBeUndefined();
-    expect(arbeidsstedPaLand?.data.nummer).toBeUndefined();
-    expect(arbeidsstedPaLand?.data.postkode).toBeUndefined();
-    expect(arbeidsstedPaLand?.data.bySted).toBeUndefined();
+    expect(arbeidsstedPaLand?.data["land.SE"]).toBeUndefined();
+    expect(arbeidsstedPaLand?.data["vegadresse.SE"]).toBeUndefined();
+    expect(arbeidsstedPaLand?.data["nummer.SE"]).toBeUndefined();
+    expect(arbeidsstedPaLand?.data["postkode.SE"]).toBeUndefined();
+    expect(arbeidsstedPaLand?.data["bySted.SE"]).toBeUndefined();
+  });
+
+  it("viser ett arbeidssted per utsendelsesland i landenes rekkefølge", () => {
+    const dto: UtsendtArbeidstakerArbeidsgiversSkjemaDataDto = {
+      ...arbeidsgiversDelDto,
+      utsendingsperiodeOgLand: {
+        ...utsendingsperiodeOgLand,
+        utsendelseLand: [LandKode.DK, LandKode.SE],
+      },
+      arbeidsstedIUtlandet: {
+        arbeidsstedType: ArbeidsstedType.PA_LAND,
+        paLand: {
+          navnPaVirksomhet: "Departementet",
+          arbeidssteder: [
+            {
+              land: LandKode.SE,
+              fastEllerVekslendeArbeidssted:
+                FastEllerVekslendeArbeidssted.VEKSLENDE,
+            },
+            {
+              land: LandKode.DK,
+              fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+              fastArbeidssted: {
+                vegadresse: "Strøget",
+                nummer: "2",
+                postkode: "1100",
+                bySted: "København",
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    const arbeidsstedPaLand = resolveSeksjoner(dto, definisjon).find(
+      (s) => s.seksjonNavn === "arbeidsstedPaLand",
+    );
+
+    expect(Object.keys(arbeidsstedPaLand?.seksjon.felter ?? {})).toEqual([
+      "navnPaVirksomhet",
+      "fastEllerVekslendeArbeidssted.DK",
+      "vegadresse.DK",
+      "nummer.DK",
+      "postkode.DK",
+      "bySted.DK",
+      "land.DK",
+      "fastEllerVekslendeArbeidssted.SE",
+      "vegadresse.SE",
+      "nummer.SE",
+      "postkode.SE",
+      "bySted.SE",
+      "land.SE",
+      "erHjemmekontor",
+    ]);
+    expect(
+      arbeidsstedPaLand?.feltLand?.["fastEllerVekslendeArbeidssted.SE"],
+    ).toBe(LandKode.SE);
+    expect(arbeidsstedPaLand?.data["vegadresse.DK"]).toBe("Strøget");
+    expect(arbeidsstedPaLand?.data["land.DK"]).toBe(LandKode.DK);
+    expect(arbeidsstedPaLand?.data["vegadresse.SE"]).toBeUndefined();
+    expect(arbeidsstedPaLand?.data["fastEllerVekslendeArbeidssted.SE"]).toBe(
+      FastEllerVekslendeArbeidssted.VEKSLENDE,
+    );
   });
 
   it("arbeidsgivers del for statlig arbeidsgiver skjuler arbeidsstedIUtlandet når hjemmekontor ikke er oppgitt", () => {
@@ -173,13 +246,18 @@ describe.each(["nb", "nn", "en"] as const)("resolveSeksjoner (%s)", (sprak) => {
         arbeidsstedType: ArbeidsstedType.PA_LAND,
         paLand: {
           navnPaVirksomhet: "Departementet",
-          fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
-          fastArbeidssted: {
-            vegadresse: "Testveien",
-            nummer: "1",
-            postkode: "1234",
-            bySted: "Stockholm",
-          },
+          arbeidssteder: [
+            {
+              land: LandKode.SE,
+              fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+              fastArbeidssted: {
+                vegadresse: "Testveien",
+                nummer: "1",
+                postkode: "1234",
+                bySted: "Stockholm",
+              },
+            },
+          ],
         },
       },
     };
@@ -199,13 +277,18 @@ describe.each(["nb", "nn", "en"] as const)("resolveSeksjoner (%s)", (sprak) => {
         arbeidsstedType: ArbeidsstedType.PA_LAND,
         paLand: {
           navnPaVirksomhet: "Ambassaden",
-          fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
-          fastArbeidssted: {
-            vegadresse: "Testveien",
-            nummer: "1",
-            postkode: "1234",
-            bySted: "Stockholm",
-          },
+          arbeidssteder: [
+            {
+              land: LandKode.SE,
+              fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+              fastArbeidssted: {
+                vegadresse: "Testveien",
+                nummer: "1",
+                postkode: "1234",
+                bySted: "Stockholm",
+              },
+            },
+          ],
         },
       },
       skatteforholdOgInntekt: {
@@ -235,7 +318,7 @@ describe.each(["nb", "nn", "en"] as const)("resolveSeksjoner (%s)", (sprak) => {
       "tilleggsopplysningerArbeidstaker",
     ]);
     expect(arbeidssted?.stegKey).toBe(StegKey.ARBEIDSSTED_I_UTLANDET);
-    expect(arbeidssted?.data.land).toBe(LandKode.SE);
+    expect(arbeidssted?.data["land.SE"]).toBe(LandKode.SE);
     expect(
       skatteforhold?.data.virksomheterSomUtbetalerLonnOgNaturalytelser,
     ).toEqual([
@@ -262,7 +345,7 @@ describe.each(["nb", "nn", "en"] as const)("resolveSeksjoner (%s)", (sprak) => {
       (s) => s.seksjonNavn === "arbeidsstedPaLand",
     );
 
-    expect(arbeidsstedPaLand?.data.land).toBe(LandKode.SE);
+    expect(arbeidsstedPaLand?.data["land.SE"]).toBe(LandKode.SE);
   });
 
   it("kan skjule delt utsendingsperiodeOgLand uten å miste land på fast arbeidssted", () => {
@@ -275,7 +358,7 @@ describe.each(["nb", "nn", "en"] as const)("resolveSeksjoner (%s)", (sprak) => {
     );
 
     expect(navn).not.toContain("utsendingsperiodeOgLand");
-    expect(arbeidsstedPaLand?.data.land).toBe(LandKode.SE);
+    expect(arbeidsstedPaLand?.data["land.SE"]).toBe(LandKode.SE);
   });
 
   // Dekningstest: fanger nye steg som blir lagt til uten oppdatering av dataMapping.

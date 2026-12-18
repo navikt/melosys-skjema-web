@@ -20,6 +20,7 @@ import {
 } from "~/types/melosysSkjemaTypes.ts";
 import type { Representasjonskontekst } from "~/types/representasjon.ts";
 import { formatDato } from "~/utils/datoformat.ts";
+import { formaterLandListe } from "~/utils/landListe.ts";
 
 interface VentendeMotpartBannerProperties {
   representasjonskontekst: Representasjonskontekst;
@@ -80,11 +81,9 @@ function VentendeMotpartAlert({
         <BodyLong spacing>
           {soknad.utsendingsperiode
             ? t("oversiktDegSelv.motpartCtaBeskrivelse", {
-                land: t(
-                  soknad.utsendelseLand
-                    ? `land.${soknad.utsendelseLand}`
-                    : "oversiktDegSelv.motpartCtaUtlandetFallback",
-                ),
+                land: soknad.utsendelseLand?.length
+                  ? formaterLandListe(soknad.utsendelseLand, t, i18n.language)
+                  : t("oversiktDegSelv.motpartCtaUtlandetFallback"),
                 fraDato: formatDato(
                   soknad.utsendingsperiode.fraDato,
                   i18n.language,

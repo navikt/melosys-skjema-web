@@ -21,6 +21,10 @@ export interface UtsendtArbeidstakerFlyt {
   arbeidstakerdelForStatsansatt: boolean;
   lonnOppgisISkatteforhold: boolean;
   /**
+  Statlig arbeidsgiver kan oppgi flere utsendelsesland.
+  */
+  flereLandTillatt: boolean;
+  /**
    * Statlig arbeidsgiver der AAREG-treffet ennå ikke er kjent.
    * Stegene kan derfor først bestemmes når utsendingsperioden er lagret og AAREG-oppslaget er utført.
    */
@@ -42,6 +46,7 @@ export function getUtsendtArbeidstakerFlyt(
       arbeidsstedForStatsansatt: false,
       arbeidstakerdelForStatsansatt: false,
       lonnOppgisISkatteforhold: false,
+      flereLandTillatt: false,
       flytenErUkjent: false,
     };
   }
@@ -64,6 +69,7 @@ export function getUtsendtArbeidstakerFlyt(
       arbeidsstedForStatsansatt: true,
       arbeidstakerdelForStatsansatt: erStatsansatt,
       lonnOppgisISkatteforhold: arbeidstakerSenderFoerst,
+      flereLandTillatt: erStatligArbeidsgiver,
       flytenErUkjent,
     };
   }
@@ -76,6 +82,7 @@ export function getUtsendtArbeidstakerFlyt(
       metadata.skjemadel === Skjemadel.ARBEIDSGIVER_OG_ARBEIDSTAKERS_DEL &&
       erStatsansatt,
     lonnOppgisISkatteforhold: false,
+    flereLandTillatt: erStatligArbeidsgiver,
     flytenErUkjent,
   };
 }

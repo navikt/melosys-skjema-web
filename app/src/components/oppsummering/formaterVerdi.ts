@@ -5,6 +5,7 @@ import type {
   CheckboxGruppeFeltDefinisjon,
   CountrySelectFeltDefinisjon,
   DateFeltDefinisjon,
+  LandKode,
   ListeFeltDefinisjon,
   PeriodeFeltDefinisjon,
   SelectFeltDefinisjon,
@@ -13,6 +14,7 @@ import type {
 } from "~/types/melosysSkjemaTypes.ts";
 import { formaterBelop } from "~/utils/belopFormat.ts";
 import { formatDato } from "~/utils/datoformat.ts";
+import { formaterLandListe } from "~/utils/landListe.ts";
 import { mapToSupportedLanguage } from "~/utils/languages.ts";
 
 export type FeltUnion =
@@ -102,7 +104,9 @@ export function formaterVerdi(
     }
 
     case "COUNTRY_SELECT": {
-      return t(`land.${String(verdi)}`);
+      return Array.isArray(verdi)
+        ? formaterLandListe(verdi as LandKode[], t, visningssprak)
+        : t(`land.${String(verdi)}`);
     }
 
     default: {

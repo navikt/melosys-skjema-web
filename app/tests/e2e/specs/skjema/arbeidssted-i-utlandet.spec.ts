@@ -6,6 +6,7 @@ import {
   FastEllerVekslendeArbeidssted,
   LandKode,
   TypeInnretning,
+  UtsendtArbeidstakerSkjemaDto,
 } from "~/types/melosysSkjemaTypes";
 
 import {
@@ -15,25 +16,31 @@ import {
 } from "../../fixtures/api-mocks";
 import { expect, test } from "../../fixtures/test";
 import {
-  testArbeidsgiverSkjema,
+  testArbeidsgiverSkjemaMedUtsendelseLand,
   testOrganization,
   testStatligArbeidsgiverSkjema,
   testStatsansattSkjema,
   testUserInfo,
 } from "../../fixtures/test-data";
 import { ArbeidsstedIUtlandetStegPage } from "../../pages/skjema/arbeidssted-i-utlandet-steg.page";
+import { translations } from "../../utils/translations";
 
 const arbeidsstedIUtlandetMedVerdiIAlleFelter: ArbeidsstedIUtlandetDto = {
   arbeidsstedType: ArbeidsstedType.PA_LAND,
   paLand: {
     navnPaVirksomhet: "Test Virksomhet AS",
-    fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
-    fastArbeidssted: {
-      vegadresse: "Test Street",
-      nummer: "123",
-      postkode: "0123",
-      bySted: "Test City",
-    },
+    arbeidssteder: [
+      {
+        land: LandKode.SE,
+        fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+        fastArbeidssted: {
+          vegadresse: "Test Street",
+          nummer: "123",
+          postkode: "0123",
+          bySted: "Test City",
+        },
+      },
+    ],
     erHjemmekontor: false,
   },
   offshore: {
@@ -64,7 +71,7 @@ test.describe("Arbeidssted i utlandet", () => {
   test.beforeEach(async ({ page }) => {
     await setupApiMocksForArbeidsgiver(
       page,
-      testArbeidsgiverSkjema,
+      testArbeidsgiverSkjemaMedUtsendelseLand,
       [testOrganization],
       testUserInfo,
     );
@@ -96,7 +103,7 @@ test.describe("Arbeidssted i utlandet", () => {
   test("happy case - PA_LAND med fast arbeidssted", async ({ page }) => {
     const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
       page,
-      testArbeidsgiverSkjema,
+      testArbeidsgiverSkjemaMedUtsendelseLand,
     );
 
     await arbeidsstedPage.goto();
@@ -117,13 +124,18 @@ test.describe("Arbeidssted i utlandet", () => {
       arbeidsstedType: ArbeidsstedType.PA_LAND,
       paLand: {
         navnPaVirksomhet: "Test Virksomhet AS",
-        fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
-        fastArbeidssted: {
-          vegadresse: "Storgata",
-          nummer: "1",
-          postkode: "0123",
-          bySted: "Stockholm",
-        },
+        arbeidssteder: [
+          {
+            land: LandKode.SE,
+            fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+            fastArbeidssted: {
+              vegadresse: "Storgata",
+              nummer: "1",
+              postkode: "0123",
+              bySted: "Stockholm",
+            },
+          },
+        ],
         erHjemmekontor: false,
       },
     };
@@ -135,7 +147,7 @@ test.describe("Arbeidssted i utlandet", () => {
   test("variant: OFFSHORE — plattform på norsk sokkel", async ({ page }) => {
     const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
       page,
-      testArbeidsgiverSkjema,
+      testArbeidsgiverSkjemaMedUtsendelseLand,
     );
 
     await arbeidsstedPage.goto();
@@ -174,7 +186,7 @@ test.describe("Arbeidssted i utlandet", () => {
   test("variant: PA_SKIP — internasjonalt farvann", async ({ page }) => {
     const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
       page,
-      testArbeidsgiverSkjema,
+      testArbeidsgiverSkjemaMedUtsendelseLand,
     );
 
     await arbeidsstedPage.goto();
@@ -217,7 +229,7 @@ test.describe("Arbeidssted i utlandet", () => {
   test("variant: PA_LAND — vekslende arbeidssted", async ({ page }) => {
     const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
       page,
-      testArbeidsgiverSkjema,
+      testArbeidsgiverSkjemaMedUtsendelseLand,
     );
 
     await arbeidsstedPage.goto();
@@ -238,7 +250,13 @@ test.describe("Arbeidssted i utlandet", () => {
       arbeidsstedType: ArbeidsstedType.PA_LAND,
       paLand: {
         navnPaVirksomhet: "Vekslende Corp AS",
-        fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.VEKSLENDE,
+        arbeidssteder: [
+          {
+            land: LandKode.SE,
+            fastEllerVekslendeArbeidssted:
+              FastEllerVekslendeArbeidssted.VEKSLENDE,
+          },
+        ],
         erHjemmekontor: true,
       },
     };
@@ -250,7 +268,7 @@ test.describe("Arbeidssted i utlandet", () => {
   test("variant: PA_SKIP — territorialfarvann", async ({ page }) => {
     const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
       page,
-      testArbeidsgiverSkjema,
+      testArbeidsgiverSkjemaMedUtsendelseLand,
     );
 
     await arbeidsstedPage.goto();
@@ -290,7 +308,7 @@ test.describe("Arbeidssted i utlandet", () => {
   test("variant: OM_BORD_PA_FLY — vanlig hjemmebase", async ({ page }) => {
     const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
       page,
-      testArbeidsgiverSkjema,
+      testArbeidsgiverSkjemaMedUtsendelseLand,
     );
 
     await arbeidsstedPage.goto();
@@ -326,7 +344,7 @@ test.describe("Arbeidssted i utlandet", () => {
   test("variant: OM_BORD_PA_FLY — ikke vanlig hjemmebase", async ({ page }) => {
     const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
       page,
-      testArbeidsgiverSkjema,
+      testArbeidsgiverSkjemaMedUtsendelseLand,
     );
 
     await arbeidsstedPage.goto();
@@ -371,7 +389,7 @@ test.describe("Arbeidssted i utlandet", () => {
     }) => {
       const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
         page,
-        testArbeidsgiverSkjema,
+        testArbeidsgiverSkjemaMedUtsendelseLand,
       );
 
       await arbeidsstedPage.mockArbeidsstedIUtlandetData(
@@ -395,13 +413,18 @@ test.describe("Arbeidssted i utlandet", () => {
         arbeidsstedType: ArbeidsstedType.PA_LAND,
         paLand: {
           navnPaVirksomhet: "Test Virksomhet AS",
-          fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
-          fastArbeidssted: {
-            vegadresse: "Test Street",
-            nummer: "123",
-            postkode: "0123",
-            bySted: "Test City",
-          },
+          arbeidssteder: [
+            {
+              land: LandKode.SE,
+              fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+              fastArbeidssted: {
+                vegadresse: "Test Street",
+                nummer: "123",
+                postkode: "0123",
+                bySted: "Test City",
+              },
+            },
+          ],
           erHjemmekontor: false,
         },
       };
@@ -416,7 +439,7 @@ test.describe("Arbeidssted i utlandet", () => {
     }) => {
       const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
         page,
-        testArbeidsgiverSkjema,
+        testArbeidsgiverSkjemaMedUtsendelseLand,
       );
 
       await arbeidsstedPage.mockArbeidsstedIUtlandetData(
@@ -436,8 +459,13 @@ test.describe("Arbeidssted i utlandet", () => {
         arbeidsstedType: ArbeidsstedType.PA_LAND,
         paLand: {
           navnPaVirksomhet: "Test Virksomhet AS",
-          fastEllerVekslendeArbeidssted:
-            FastEllerVekslendeArbeidssted.VEKSLENDE,
+          arbeidssteder: [
+            {
+              land: LandKode.SE,
+              fastEllerVekslendeArbeidssted:
+                FastEllerVekslendeArbeidssted.VEKSLENDE,
+            },
+          ],
           erHjemmekontor: true,
         },
       };
@@ -452,7 +480,7 @@ test.describe("Arbeidssted i utlandet", () => {
     }) => {
       const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
         page,
-        testArbeidsgiverSkjema,
+        testArbeidsgiverSkjemaMedUtsendelseLand,
       );
 
       await arbeidsstedPage.mockArbeidsstedIUtlandetData(
@@ -491,7 +519,7 @@ test.describe("Arbeidssted i utlandet", () => {
     }) => {
       const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
         page,
-        testArbeidsgiverSkjema,
+        testArbeidsgiverSkjemaMedUtsendelseLand,
       );
 
       await arbeidsstedPage.mockArbeidsstedIUtlandetData(
@@ -530,7 +558,7 @@ test.describe("Arbeidssted i utlandet", () => {
     }) => {
       const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
         page,
-        testArbeidsgiverSkjema,
+        testArbeidsgiverSkjemaMedUtsendelseLand,
       );
 
       await arbeidsstedPage.mockArbeidsstedIUtlandetData(
@@ -567,7 +595,7 @@ test.describe("Arbeidssted i utlandet", () => {
     }) => {
       const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
         page,
-        testArbeidsgiverSkjema,
+        testArbeidsgiverSkjemaMedUtsendelseLand,
       );
 
       await arbeidsstedPage.mockArbeidsstedIUtlandetData(
@@ -609,13 +637,18 @@ const arbeidsstedForStatsansattPaLand: ArbeidsstedIUtlandetDto = {
   arbeidsstedType: ArbeidsstedType.PA_LAND,
   paLand: {
     navnPaVirksomhet: "Test Virksomhet AS",
-    fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
-    fastArbeidssted: {
-      vegadresse: "Storgata",
-      nummer: "1",
-      postkode: "0123",
-      bySted: "Stockholm",
-    },
+    arbeidssteder: [
+      {
+        land: LandKode.SE,
+        fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+        fastArbeidssted: {
+          vegadresse: "Storgata",
+          nummer: "1",
+          postkode: "0123",
+          bySted: "Stockholm",
+        },
+      },
+    ],
   },
 };
 
@@ -656,6 +689,135 @@ test.describe("Arbeidssted i utlandet - statlig arbeidsgiver", () => {
       arbeidsstedForStatsansattPaLand,
     );
     await arbeidsstedPage.assertNavigatedToNextStep();
+  });
+
+  test("spør om fast eller vekslende arbeidssted og adresse for hvert land", async ({
+    page,
+  }) => {
+    const skjemaMedTreLand: UtsendtArbeidstakerSkjemaDto = {
+      ...testStatligArbeidsgiverSkjema,
+      data: {
+        type: "UTSENDT_ARBEIDSTAKER_ARBEIDSGIVERS_DEL",
+        utsendingsperiodeOgLand: {
+          utsendelseLand: [LandKode.SE, LandKode.DK, LandKode.FI],
+          utsendelsePeriode: { fraDato: "2026-01-01", tilDato: "2026-12-31" },
+        },
+      },
+    };
+    await setupApiMocksForArbeidsgiver(
+      page,
+      skjemaMedTreLand,
+      [testOrganization],
+      testUserInfo,
+    );
+    const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
+      page,
+      skjemaMedTreLand,
+    );
+    const sverige = arbeidsstedPage.arbeidsstedFor(LandKode.SE);
+    const danmark = arbeidsstedPage.arbeidsstedFor(LandKode.DK);
+    const finland = arbeidsstedPage.arbeidsstedFor(LandKode.FI);
+
+    await arbeidsstedPage.goto();
+    await arbeidsstedPage.assertIsVisible();
+    await arbeidsstedPage.navnPaVirksomhetInput.fill("Departementet");
+
+    await sverige.fastEllerVekslendeRadioGroup.FAST.click();
+    await sverige.vegadresseInput.fill("Storgata");
+    await sverige.nummerInput.fill("1");
+    await sverige.postkodeInput.fill("111 22");
+    await sverige.byStedInput.fill("Stockholm");
+    await expect(sverige.landInput).toHaveValue(translations.land.SE);
+
+    await danmark.fastEllerVekslendeRadioGroup.VEKSLENDE.click();
+    await expect(danmark.vegadresseInput).toBeHidden();
+
+    await finland.fastEllerVekslendeRadioGroup.FAST.click();
+    await finland.vegadresseInput.fill("Mannerheimintie");
+    await finland.nummerInput.fill("2");
+    await finland.postkodeInput.fill("00100");
+    await finland.byStedInput.fill("Helsinki");
+    await expect(finland.landInput).toHaveValue(translations.land.FI);
+
+    await arbeidsstedPage.lagreOgFortsettAndExpectPayload({
+      arbeidsstedType: ArbeidsstedType.PA_LAND,
+      paLand: {
+        navnPaVirksomhet: "Departementet",
+        arbeidssteder: [
+          {
+            land: LandKode.SE,
+            fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+            fastArbeidssted: {
+              vegadresse: "Storgata",
+              nummer: "1",
+              postkode: "111 22",
+              bySted: "Stockholm",
+            },
+          },
+          {
+            land: LandKode.DK,
+            fastEllerVekslendeArbeidssted:
+              FastEllerVekslendeArbeidssted.VEKSLENDE,
+          },
+          {
+            land: LandKode.FI,
+            fastEllerVekslendeArbeidssted: FastEllerVekslendeArbeidssted.FAST,
+            fastArbeidssted: {
+              vegadresse: "Mannerheimintie",
+              nummer: "2",
+              postkode: "00100",
+              bySted: "Helsinki",
+            },
+          },
+        ],
+      },
+    });
+    await arbeidsstedPage.assertNavigatedToNextStep();
+  });
+
+  test("beholder svaret for land som fortsatt er valgt når et nytt land er lagt til", async ({
+    page,
+  }) => {
+    const skjemaMedNyttLand: UtsendtArbeidstakerSkjemaDto = {
+      ...testStatligArbeidsgiverSkjema,
+      data: {
+        type: "UTSENDT_ARBEIDSTAKER_ARBEIDSGIVERS_DEL",
+        utsendingsperiodeOgLand: {
+          utsendelseLand: [LandKode.DK, LandKode.SE],
+          utsendelsePeriode: { fraDato: "2026-01-01", tilDato: "2026-12-31" },
+        },
+        arbeidsstedIUtlandet: arbeidsstedForStatsansattPaLand,
+      },
+    };
+    await setupApiMocksForArbeidsgiver(
+      page,
+      skjemaMedNyttLand,
+      [testOrganization],
+      testUserInfo,
+    );
+    const arbeidsstedPage = new ArbeidsstedIUtlandetStegPage(
+      page,
+      skjemaMedNyttLand,
+    );
+    const danmark = arbeidsstedPage.arbeidsstedFor(LandKode.DK);
+    const sverige = arbeidsstedPage.arbeidsstedFor(LandKode.SE);
+
+    await arbeidsstedPage.goto();
+    await arbeidsstedPage.assertIsVisible();
+    await expect(sverige.fastEllerVekslendeRadioGroup.FAST).toBeChecked();
+    await expect(sverige.vegadresseInput).toHaveValue("Storgata");
+    await expect(danmark.fastEllerVekslendeRadioGroup.FAST).not.toBeChecked();
+    await expect(
+      danmark.fastEllerVekslendeRadioGroup.VEKSLENDE,
+    ).not.toBeChecked();
+
+    await arbeidsstedPage.lagreOgFortsett();
+    await expect(
+      danmark.fastEllerVekslendeFieldset.getByText(
+        translations.arbeidsstedIUtlandetSteg.duMaVelgeFastEllerVekslende,
+      ),
+    ).toBeVisible();
+    await arbeidsstedPage.assertStillOnStep();
   });
 
   test("statsansatt som sender først oppgir arbeidssted selv", async ({

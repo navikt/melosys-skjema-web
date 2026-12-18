@@ -31,7 +31,7 @@ const lagSkjema = (
     },
     motpartensUtsendingsperiodeOgLand: forhandsutfyltFraArbeidsgiver
       ? {
-          utsendelseLand: LandKode.SE,
+          utsendelseLand: [LandKode.SE],
           utsendelsePeriode: { fraDato: "2026-01-01", tilDato: "2026-12-31" },
         }
       : undefined,
@@ -201,6 +201,7 @@ describe("getUtsendtArbeidstakerFlyt", () => {
         arbeidsstedForStatsansatt: false,
         arbeidstakerdelForStatsansatt: false,
         lonnOppgisISkatteforhold: false,
+        flereLandTillatt: false,
         flytenErUkjent: false,
       });
       expect(stegKeys(skjema, false)).toEqual(
@@ -252,6 +253,7 @@ describe("getUtsendtArbeidstakerFlyt", () => {
       arbeidsstedForStatsansatt: true,
       arbeidstakerdelForStatsansatt: true,
       lonnOppgisISkatteforhold: false,
+      flereLandTillatt: true,
       flytenErUkjent: false,
     });
   });
@@ -267,9 +269,28 @@ describe("getUtsendtArbeidstakerFlyt", () => {
       arbeidsstedForStatsansatt: true,
       arbeidstakerdelForStatsansatt: true,
       lonnOppgisISkatteforhold: true,
+      flereLandTillatt: true,
       flytenErUkjent: false,
     });
   });
+
+  it.each([
+    [Skjemadel.ARBEIDSGIVERS_DEL, true, true, true],
+    [Skjemadel.ARBEIDSTAKERS_DEL, true, true, true],
+    [Skjemadel.ARBEIDSGIVER_OG_ARBEIDSTAKERS_DEL, true, true, true],
+    [Skjemadel.ARBEIDSGIVERS_DEL, false, true, false],
+    [Skjemadel.ARBEIDSGIVERS_DEL, true, false, false],
+  ])(
+    "skjemadel %s, statlig=%s og statsansattflyt=%s gir flere land=%s",
+    (skjemadel, statlig, statsansattFlyt, forventet) => {
+      expect(
+        getUtsendtArbeidstakerFlyt(
+          lagSkjema(skjemadel, statlig),
+          statsansattFlyt,
+        ).flereLandTillatt,
+      ).toBe(forventet);
+    },
+  );
 
   it("reduserer arbeidstakerdelen uten arbeidssted og lønn når arbeidsgiver har sendt først", () => {
     const flyt = getUtsendtArbeidstakerFlyt(
