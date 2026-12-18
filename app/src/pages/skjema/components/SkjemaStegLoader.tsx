@@ -14,11 +14,7 @@ import { Navigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { StegKey } from "~/constants/stegKeys.ts";
-import { STATSANSATT_FLYT } from "~/featuretoggle/toggleNavn.ts";
-import {
-  FeilSkjemaVersjonError,
-  getFeatureTogglesQuery,
-} from "~/httpClients/melsosysSkjemaApiClient.ts";
+import { FeilSkjemaVersjonError } from "~/httpClients/melsosysSkjemaApiClient.ts";
 import { getStegRekkefolge } from "~/pages/skjema/stegRekkefølge.ts";
 import {
   Skjemadel,
@@ -41,15 +37,9 @@ export function SkjemaStegLoader<T extends UtsendtArbeidstakerSkjemaDto>({
   stepKey,
 }: SkjemaStegLoaderProperties<T>) {
   const { data: skjema, isLoading, error } = useQuery(skjemaQuery(id));
-  // MIDLERTIDIG MELOSYS-7694: vent på togglevalget før steg og validering bestemmes.
-  const {
-    data: toggles,
-    isPending: togglesLaster,
-    error: toggleFeil,
-  } = useQuery(getFeatureTogglesQuery());
   const { t } = useTranslation();
 
-  if (isLoading || togglesLaster) {
+  if (isLoading) {
     return (
       <HStack style={{ gap: "var(--a-spacing-2)" }}>
         <Loader />
@@ -68,7 +58,7 @@ export function SkjemaStegLoader<T extends UtsendtArbeidstakerSkjemaDto>({
     );
   }
 
-  if (error || toggleFeil || typeof toggles?.[STATSANSATT_FLYT] !== "boolean") {
+  if (error) {
     return <ErrorMessage>{t("felles.feilVedLastingAvSkjema")}</ErrorMessage>;
   }
 
@@ -83,7 +73,7 @@ export function SkjemaStegLoader<T extends UtsendtArbeidstakerSkjemaDto>({
     return <ErrorMessage>{t("felles.stegIkkeTilgjengelig")}</ErrorMessage>;
   }
 
-  const stegRekkefolge = getStegRekkefolge(skjema, toggles[STATSANSATT_FLYT]);
+  const stegRekkefolge = getStegRekkefolge(skjema);
   if (stepKey && stegRekkefolge.every(({ key }) => key !== stepKey)) {
     return <Navigate params={{ id }} to={stegRekkefolge[0]!.route} replace />;
   }

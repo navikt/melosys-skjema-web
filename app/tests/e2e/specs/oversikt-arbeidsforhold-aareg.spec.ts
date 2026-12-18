@@ -1,7 +1,4 @@
-import {
-  ARBEIDSFORHOLD_AAREG,
-  STATSANSATT_FLYT,
-} from "~/featuretoggle/toggleNavn";
+import { ARBEIDSFORHOLD_AAREG } from "~/featuretoggle/toggleNavn";
 import { OpprettetVia, Representasjonstype } from "~/types/melosysSkjemaTypes";
 
 import {
@@ -35,10 +32,7 @@ test.describe("Oversikt — arbeidsforhold fra Aa-registeret (DEG_SELV)", () => 
       emptyUtkastListe,
       emptyInnsendteSoknader,
     );
-    await mockFeatureToggles(page, {
-      [STATSANSATT_FLYT]: true,
-      [ARBEIDSFORHOLD_AAREG]: true,
-    });
+    await mockFeatureToggles(page, { [ARBEIDSFORHOLD_AAREG]: true });
   });
 
   test("viser arbeidsgiverne fra Aa-registeret og starter søknad med valgt arbeidsgiver", async ({

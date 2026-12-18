@@ -1,7 +1,4 @@
-import {
-  ARBEIDSFORHOLD_AAREG,
-  STATSANSATT_FLYT,
-} from "~/featuretoggle/toggleNavn";
+import { ARBEIDSFORHOLD_AAREG } from "~/featuretoggle/toggleNavn";
 import { Representasjonstype } from "~/types/melosysSkjemaTypes";
 
 import {
@@ -56,10 +53,7 @@ test.describe("Oversikt - validering", () => {
       emptyUtkastListe,
       emptyInnsendteSoknader,
     );
-    await mockFeatureToggles(page, {
-      [STATSANSATT_FLYT]: true,
-      [ARBEIDSFORHOLD_AAREG]: true,
-    });
+    await mockFeatureToggles(page, { [ARBEIDSFORHOLD_AAREG]: true });
     await mockArbeidsgivereIAareg(page, testAaregArbeidsgivere);
 
     const oversiktPage = new OversiktPage(page, Representasjonstype.DEG_SELV);
