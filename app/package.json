@@ -19,7 +19,7 @@
     "test:e2e:debug": "playwright test --debug"
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.16",
+    "@hookform/resolvers": "7.0.22",
     "@navikt/aksel-icons": "8.24.0",
     "@navikt/ds-css": "8.24.0",
     "@navikt/ds-react": "8.24.0",
@@ -27,10 +27,10 @@
     "@navikt/fnrvalidator": "^2.2.1",
     "@navikt/nav-dekoratoren-moduler": "5.0.0",
     "@tailwindcss/vite": "4.3.5",
-    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-query": "5.108.8",
     "@tanstack/react-router": "1.171.0",
     "date-fns": "^4.4.0",
-    "i18next": "27.2.12",
+    "i18next": "27.2.13",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.93.0",
